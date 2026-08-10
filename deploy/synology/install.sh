@@ -142,7 +142,9 @@ else
   exit 1
 fi
 
-compose -f docker-compose.yml up -d
+# 같은 태그로 새 이미지를 load하면 구형 Compose가 기존 컨테이너를 up-to-date로
+# 오판할 수 있다. 새 image/config/env를 확실히 반영하도록 매 배포마다 재생성한다.
+compose -f docker-compose.yml up -d --force-recreate
 compose -f docker-compose.yml ps
 
 attempt=0
