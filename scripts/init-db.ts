@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = process.cwd();
-const DB_PATH = path.join(ROOT, "data", "kmu.db");
+const DB_PATH = process.env.KMU_DB_PATH || path.join(ROOT, "data", "kmu.db");
 const MIGRATION = path.join(ROOT, "db", "migrations", "001_init.sql");
 
 function main() {

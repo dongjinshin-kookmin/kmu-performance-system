@@ -1,15 +1,20 @@
-# 국민대학교 성과관리통합시스템 (Phase 2 프로토타입)
+# 국민대학교 직원 성과관리시스템
 
-교수 성과 지표체계·평가를 SQLite에 구현하고, 시드 고정 가상 데이터(교수 600명·5개년)를
-생성·검증하는 웹앱 스캐폴드입니다. 산식·계수·분포는 전부 파라미터 테이블에 저장하며
-(하드코딩 금지), 생성기와 런타임이 동일한 계산 엔진을 공유합니다.
+현재 제품 범위는 **직원 평가 전용**입니다. 직원 성과카드·평가 워크플로와 함께
+`KMU VISION 2035 → 실행과제/KPI → 부서 → 실제 수행자`를 관리하고, 공식 부서평가
+표준화점수를 기준으로 BND 보상 정책을 SHADOW 검증하는 프로토타입입니다.
 
-**현재 반영 버전: 지표체계 v1.2 (국민대 현행 「교원업적평가규정」)** — 논문 IF 백분위 계단배점,
-저자환산 2/(N+k), 신형 계열그룹 5종 + 임용시기 버전 라우팅, Quality Gate·Moving Target(V_2024 신임),
-예체능 실기 배점, 특허·연구비 국민대 실값. (v1.1 곱셈 q는 대안 계수군으로 보존)
+탑재된 기준선은 다음과 같습니다.
 
-- 설계 근거: `../../02_기획/04_데이터모델.md`(스키마), `../../02_기획/01_교수지표체계.md`(v1.2), `../../02_기획/06_파라미터변경_v1.2.md`(마이그레이션 스펙)
-- 설계와 달라진 점·캘리브레이션 실측·v1.2 마이그레이션: `../../02_기획/05_구현노트_Phase2.md`(§7)
+- VISION 2035: 4대 전략·10대 핵심과제·40개 실행과제·공식 KPI 18개·2025~2029 목표 90셀·관련부서 157건
+- 공식 조직 원장: 홈페이지 조직도 원문 330개를 기존 합성조직과 분리 보존(정본 검수 전 자동병합 금지)
+- DEMO 인력설계: 83개 후보 조직에 규모별 2~6명, 총 328명 미리보기(실제 인물·평가 팩트 투영 0건)
+- 직무연구비 원문표: 18행, 매년 4월 1일 직급, 원문 checksum과 운영값 분리 보존
+- 보상 SHADOW: 상위 10% 300%, 중간 80% 100%, 하위 10% 0%; 대상명부·비잠금/점수누락·경계동점 차단
+- 제출 마스터 문서: `docs/국민대학교_직원평가시스템_성숙화_점검및실행계획.md`
+
+기존 교수 데이터·산식·라우트는 원본 보전과 단계적 분리를 위한 레거시 기반으로만 남겨 두었으며,
+직원 제품의 메뉴·역할 전환·로그인 후보에서는 노출하지 않습니다.
 
 ## 🔗 라이브 데모
 
@@ -17,17 +22,31 @@
 
 Next.js 정적 export(`output: 'export'`) 산출물을 GitHub Pages로 서빙합니다.
 모든 서버 컴포넌트 쿼리는 **빌드 타임에 SQLite에서 실행**되어 정적 HTML로 굳으며,
-교원 600명·직원 100명 성과카드를 포함해 전 화면이 사전 생성됩니다(약 830페이지).
+레거시 교원 데이터와 직원 100명 데모 데이터가 빌드 스냅샷에 보존되지만,
+제품 정보구조는 직원 성과 화면만 안내합니다.
 
-빌드: `GITHUB_PAGES=true BASE_PATH=/kmu-performance-system npm run build` → `out/` 생성.
+**비식별 스냅샷 소비.** 배포본은 원본(`data/kmu.db`)이 아니라 실명·자유텍스트를 비식별한
+데모 스냅샷(`data/kmu-demo.db`)을 소비합니다. 빌드 흐름은
+`db:rebuild`(원본 결정론 재생성) → `snapshot:demo`(비식별 스냅샷 생성) →
+`KMU_DB_PATH=data/kmu-demo.db GITHUB_PAGES=true BASE_PATH=/kmu-performance-system npm run build`
+→ `out/` 생성 → `node scripts/check-export-safe.mjs`(서버액션 런타임 부재 검증).
+
+**Server Actions 해소.** 정적 export 는 Server Actions 와 비양립입니다. 쓰기 액션
+(`src/lib/actions.ts`)·인증 액션(`src/server/auth/actions.ts`)은 `"use server"` 없는 스텁
+(`*.export.ts`)으로 **export 빌드에서만** `next.config.mjs` 의 webpack 모듈 치환을 통해 교체됩니다
+(동적/standalone 빌드는 실모듈 그대로 사용 — 무영향). 쓰기 폼은 스텁 호출 시 "비활성" 메시지를 표시합니다.
+
 CI 자동 배포용 GitHub Actions 워크플로가 `.github/workflows/deploy.yml`에 준비되어 있습니다
-(`main` push → db:rebuild → export → Pages 배포). 이 파일을 원격에 커밋하려면 토큰에
-`workflow` 스코프가 필요합니다(`gh auth refresh -s workflow`).
+(`main` push → db:rebuild → snapshot:demo → export → check-export-safe → `gh-pages` 브랜치 publish).
+라이브 데모는 `gh-pages` 브랜치에서 서빙되며, `main` 머지 시 CI 가 이 브랜치를 갱신합니다
+(GitHub Pages Source 설정 변경 불요).
+이 파일을 원격에 커밋하려면 토큰에 `workflow` 스코프가 필요합니다(`gh auth refresh -s workflow`).
 
 ### 데모 제약 (정적 배포)
 정적 사이트에는 서버가 없어 요청별 쿠키/세션 분기가 불가능합니다. 따라서 데모는:
-- **역할 = 인사팀(전사 열람) 고정** — 사이드바 역할 전환 UI는 로컬 실행에서만 동작합니다.
-  (총장 뷰 개인정보 마스킹, 교수 본인 SELF 범위 제한 등 RBAC 시연은 로컬에서 확인)
+- **역할 = 공개 데모(비식별, PUBLIC_DEMO) 고정** — 실명·자유텍스트는 스냅샷 단계에서 비식별되며,
+  개인 raw 는 차단되고 집계는 마스킹됩니다(총장 경로 상속). 사이드바 역할 전환·로그인·쓰기 UI는
+  로컬 실행에서만 동작합니다. (RBAC 역할 전환·개인정보 마스킹 시연은 로컬에서 확인)
 - 직원 성과카드의 **반기 선택은 최신 반기 고정** (추이 차트는 전 반기 표시).
 - 성과카드 드릴다운·성과 총람(성과맵) 클릭·차트·테마·사이드바 내비게이션 등
   **클라이언트 상호작용은 정상 동작**합니다.
@@ -36,6 +55,11 @@ CI 자동 배포용 GitHub Actions 워크플로가 `.github/workflows/deploy.yml
   주입해 `useSearchParams` 클라이언트 선택으로 전환하면 복원 가능 — 후속 개선 항목)
 
 전체 기능(역할 전환·반기 전환·쿠키 RBAC)은 아래 **로컬 실행**으로 확인하세요.
+
+Synology NAS용 `npm run nas:build`는 정적 export가 아니라 동적 Next.js
+`standalone` 이미지를 만듭니다. 내부망 기본 배포에서는 설치 시 세션 비밀키를
+NAS의 `.env`에 생성하고 서명된 시연 로그인을 활성화합니다. 자세한 절차는
+`deploy/synology/README.md`를 따르세요.
 
 ## 기술 스택
 - Next.js 15 (App Router, TypeScript) · React 19
@@ -46,17 +70,23 @@ CI 자동 배포용 GitHub Actions 워크플로가 `.github/workflows/deploy.yml
 ## 빠른 시작
 ```bash
 npm install
-npm run db:rebuild     # = db:init → db:seed → db:validate 순차 실행
-npm run dev            # http://localhost:3000 스캐폴드 확인 페이지
+npm run db:rebuild     # = init → migrate → seed → 공식조직 import → DEMO 인력설계 → validate
+KMP_SESSION_SECRET="32자-이상-랜덤-비밀키" npm run dev
+# http://localhost:3000 · 로컬의 비밀번호 없는 개발 로그인은 개발 모드에서만 활성
 ```
 
 ## 명령어
 | 명령 | 설명 |
 |---|---|
-| `npm run db:init` | 기존 DB 삭제 후 `db/migrations/001_init.sql` 실행 (28개 테이블) |
+| `npm run db:init` | 새 DB에 기준 스키마를 생성 |
 | `npm run db:seed` | 가상 데이터 생성 (`--seed=<문자열>`로 시드 변경 가능, 기본 `kmu-perf-2026`) |
-| `npm run db:validate` | 정합성 6종 검사 → `data/validation-report.txt` 저장, 실패 시 exit 1 |
-| `npm run db:rebuild` | 위 3개를 순서대로 |
+| `npm run org:import` | 공식 홈페이지 조직도 원문 330개를 별도 불변 원장에 멱등 수입(기존 가상조직과 자동병합 금지) |
+| `npm run demo:staffing` | 공식 원장을 참조해 83개 후보 조직·328명 규모별 가상 인력 미리보기를 멱등 생성(실제 인물 미투영) |
+| `npm run db:validate` | 평가·권한·감사·VISION·보상 정합성 전체 검사 → `data/validation-report.txt`, 실패 시 exit 1 |
+| `npm run test:strategy-reward` | 보상 구간·동점·대상명부·300/100/0 결정성 검사 |
+| `npm run test:official-org` | 빈 DB 001~012·330개 수입·멱등성·검수 보존·원문 불변·alias 제약 검사 |
+| `npm run test:demo-staffing` | 빈 DB 001~015·조직분류·2~6명 차등·328명 미리보기·잠금가드·기존 팩트 불변 검사 |
+| `npm run db:rebuild` | 초기화·마이그레이션·가상 데이터·공식 조직 원문·전체 검증을 순서대로 재생성 |
 | `npm run dev` / `build` / `start` | Next.js 개발/빌드/프로덕션 (UI: 대시보드·성과카드·드릴다운·워크플로·지표투명성 + RBAC 역할전환 시뮬레이터) |
 
 생성 산출물: `data/kmu.db`(약 16MB), `data/validation-report.txt`.

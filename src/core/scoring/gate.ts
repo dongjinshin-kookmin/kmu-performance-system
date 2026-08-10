@@ -3,7 +3,7 @@
  * 점수와 별개의 pass/fail 축. V_2024 신임에만 적용.
  * 게이트 편수 기준은 param_coefficient의 gate_<field> 그룹에서 로드(하드코딩 금지).
  */
-import { Params } from "../loadParams";
+import { Params } from "./params";
 
 export interface BandCounts {
   p10: number; // SNC+상위5%+상위10% (누적)

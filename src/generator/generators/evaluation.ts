@@ -4,10 +4,10 @@
  */
 import type BetterSqlite3 from "better-sqlite3";
 import { Rng } from "../rng";
-import { Params } from "../loadParams";
-import { computeComposite, computeBonus, AREAS, Area } from "../engine/composite";
-import { assignGrades, Cand } from "../engine/grade";
-import { countBands, qualityGatePass, mtPass } from "../engine/gate";
+import { Params } from "../../core/scoring/params";
+import { computeComposite, computeBonus, AREAS, Area } from "../../core/scoring/composite";
+import { assignGrades, Cand } from "../../core/scoring/grade";
+import { countBands, qualityGatePass, mtPass } from "../../core/scoring/gate";
 import { PARAM_VERSION_ID } from "../seedData";
 import { FacultyRec, YEARS, EVAL_YEAR, OrgRec } from "./types";
 import { PYMap } from "./activity";
@@ -74,6 +74,15 @@ export function generateEvaluation(
     for (const s of fields) for (const a of AREAS)
       insBench.run(PARAM_VERSION_ID, track, s, a, +bench[s][a].toFixed(2));
 
+  // ── 3b. 캘리브레이션 원장(F5): 목표평균 85·실측 achieved_mean·scale_factor·cohort_n. benchmark_stale 해제. ──
+  const achievedMean = meanOf(bench);
+  db.prepare(
+    `INSERT INTO param_calibration_run (param_version_id,target_type,target_mean,achieved_mean,scale_factor,cohort_n,note)
+     VALUES (?,?,?,?,?,?,?)`
+  ).run(PARAM_VERSION_ID, "FACULTY", TARGET, +achievedMean.toFixed(2), +scale.toFixed(6), faculty.length,
+    "seed 캘리브레이션(field×area 기준상수)");
+  db.prepare(`UPDATE param_version SET benchmark_stale=0 WHERE param_version_id=?`).run(PARAM_VERSION_ID);
+
   // ── 4. Quality Gate / Moving Target (V_2024 신임) ──
   const paperStmt = db.prepare(
     `SELECT ap.if_band, ap.author_role FROM act_paper ap JOIN fact_activity fa ON fa.activity_id=ap.activity_id WHERE fa.person_id=?`
@@ -110,7 +119,8 @@ export function generateEvaluation(
   const insArea = db.prepare(
     `INSERT INTO fact_evaluation_area (eval_id,area,raw_score,benchmark,std_score,weight,weighted_score) VALUES (?,?,?,?,?,?,?)`
   );
-  const insStep = db.prepare(`INSERT INTO eval_step_log (eval_id,step_no,from_status,to_status,actor_role,action,comment) VALUES (?,?,?,?,?,?,?)`);
+  // 004: eval_step_log 가 VIEW 가 되므로 wf_step_log 직접 INSERT(대량 seed=신뢰 로더, applyTransition 우회). actor_role_code=코드값.
+  const insStep = db.prepare(`INSERT INTO wf_step_log (entity_id,step_no,from_status,to_status,actor_role_code,action,comment,entity_kind,wf_key,is_return) VALUES (?,?,?,?,?,?,?,'EVALUATION','FACULTY_EVAL',0)`);
   const insAppeal = db.prepare(`INSERT INTO fact_appeal (eval_id,reason,filed_at,status,resolution,resolved_at) VALUES (?,?,?,?,?,?)`);
   const insAudit = db.prepare(`INSERT INTO audit_log (user_id,action,target_table,target_id,detail,ip) VALUES (?,?,?,?,?,?)`);
 
@@ -160,9 +170,9 @@ export function generateEvaluation(
         insArea.run(evalId, ar.area, +ar.raw.toFixed(2), +ar.benchmark.toFixed(2), +ar.std.toFixed(2), ar.weight, +ar.weighted.toFixed(2));
 
       if (year === EVAL_YEAR) {
-        insStep.run(evalId, 1, null, "GOAL_SET", "교수", "SUBMIT", "트랙 선택");
-        insStep.run(evalId, 4, "SELF_CONFIRM", "CHAIR_REVIEW", "학과장", "APPROVE", "실적 확인");
-        insStep.run(evalId, 5, "CHAIR_REVIEW", status, "평가위원", "APPROVE", "정량 확정");
+        insStep.run(evalId, 1, null, "GOAL_SET", "FACULTY", "SUBMIT", "트랙 선택");
+        insStep.run(evalId, 4, "SELF_CONFIRM", "CHAIR_REVIEW", "DEPT_CHAIR", "APPROVE", "실적 확인");
+        insStep.run(evalId, 5, "CHAIR_REVIEW", status, "EVAL_COMMITTEE", "APPROVE", "정량 확정");
         insAudit.run(null, "STATUS_CHANGE", "fact_evaluation", String(evalId), JSON.stringify({ to: status }), "10.0.0.1");
         if (status === "NOTIFIED" && rW.bool(0.08)) {
           // 처리 결과(resolution)를 상태(status)와 정합되게 생성 — 인용이면 가점 반영, 기각이면 원심 유지.

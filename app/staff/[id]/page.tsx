@@ -3,9 +3,11 @@ import { getSession, MASK_MIN } from "@/lib/rbac";
 import {
   canViewStaff, staffHeader, staffHalves, staffEval, staffAreas, staffTrend,
   staffPercentile, staffMbo, staffActivities, pickerStaff, STAFF_LATEST, staffRanks, staffFeedback, staffWorklog,
-  allStaffIds, staffDeptSize, unitKpis, unitMembers,
+  allStaffIds, staffDeptSize, unitKpis, unitMembers, evalTransitions, staffWorklogClaims,
 } from "@/lib/queries";
+import { ItemRejectList } from "@/components/ItemReject";
 import { deptTypeOf } from "@/generator/staffData";
+import { asOfISO } from "@/lib/asof";
 import { Reveal, ArcGauge, GradeBadge, Meter, CountUp, Delta } from "@/components/ui";
 import { TrendChart } from "@/components/charts";
 import { RankWidget } from "@/components/RankWidget";
@@ -38,13 +40,13 @@ export default async function StaffCard({ params, searchParams }: { params: Prom
   const perm = canViewStaff(s, id);
   if (!perm.ok) return <Denied reason={perm.reason} />;
 
-  const ev = staffEval(id, half);
+  const ev = staffEval(id, half, s);
   if (!ev) return <Denied title="대상을 찾을 수 없습니다" reason="해당 반기 평가가 없습니다." />;
   const areas = staffAreas(id, half);
   const trend = staffTrend(id).map((t: any) => ({ year: `${Math.floor(t.half / 10)}-${t.half % 10}`, score: t.score, grade: t.grade }));
   const pctl = staffPercentile(id, half);
   const halves = staffHalves();
-  const gradeColor = `var(--grade-${ev.rel})`;
+  const gradeColor = ev.rel ? `var(--grade-${ev.rel})` : "var(--accent)"; // 등급 비공개 시 중립색
   const rankItems = staffRanks(id, half).map((r) => ({
     ...r,
     label: r.key === "ALL" ? "종합" : (STAFF_AREA[r.key]?.label ?? r.key),
@@ -65,7 +67,7 @@ export default async function StaffCard({ params, searchParams }: { params: Prom
           <h1 style={{ fontSize: "1.5rem", margin: "8px 0 4px" }}>{unitLabel} 직원 (익명)</h1>
           <p style={{ color: "var(--muted)", fontSize: "0.82rem" }}>개인 식별·원점수는 마스킹되며 백분위 집계만 제공됩니다.{small && <> 소규모 부서(n&lt;{MASK_MIN})는 재식별 방지를 위해 소속을 부서유형으로 대체하고 부서 백분위는 비표시, 전체 백분위만 근사값(≈)으로 제공합니다.</>}</p>
           <div style={{ display: "flex", gap: 30, marginTop: 24, alignItems: "center" }}>
-            <div style={{ textAlign: "center" }}><GradeBadge grade={ev.rel} size="lg" /><div style={{ fontSize: "0.72rem", color: "var(--muted)", marginTop: 6 }}>등급</div></div>
+            <div style={{ textAlign: "center" }}>{ev.rel ? <GradeBadge grade={ev.rel} size="lg" /> : <GradeHidden size="lg" />}<div style={{ fontSize: "0.72rem", color: "var(--muted)", marginTop: 6 }}>등급</div></div>
             {!small && <div><div className="eyebrow">부서 백분위</div><div className="mono" style={{ fontSize: "2rem", fontWeight: 700 }}><CountUp value={pctl.dept} suffix="%ile" /></div></div>}
             <div><div className="eyebrow">전체 백분위</div><div className="mono" style={{ fontSize: "2rem", fontWeight: 700 }}>{small && "≈"}<CountUp value={small ? round5(pctl.all) : pctl.all} suffix="%ile" /></div></div>
           </div>
@@ -90,6 +92,11 @@ export default async function StaffCard({ params, searchParams }: { params: Prom
   const deptCategories = dt ? Array.from(new Set([...dt.mbo, ...dt.innov, ...dt.edu])) : [];
   const worklogMembers = isSelf ? unitMembers(h.orgId, half).filter((m: any) => m.id !== id).map((m: any) => ({ id: m.id, name: m.name })) : [];
   const evalAreas = isEvaluator ? areas.map((a: any) => ({ area: a.area, raw: a.raw, max: a.max })) : [];
+  // Stage2: 현재 상태·역할(팀장 1차평가/부서장 2차평가/반려)에서 유효한 전이만 EvalForm 에 노출.
+  const evalTx = isEvaluator ? evalTransitions(s, ev.evalId) : [];
+  // Stage2: 리뷰어(팀장·부서장·처장·인사팀)는 개별 업무일지(실적) 반려 가능.
+  const isReviewer = s.role === "TEAM_LEAD" || s.role === "DEPT_HEAD" || s.role === "OFFICE_HEAD" || s.role === "HR_TEAM";
+  const claimItems = isReviewer ? staffWorklogClaims(id, half) : [];
 
   return (
     <main className="wrap" style={{ padding: "2rem 0 4rem" }}>
@@ -125,7 +132,7 @@ export default async function StaffCard({ params, searchParams }: { params: Prom
       {/* MVP ① 직원 본인 — 업무기록 작성 폼 (저장 즉시 아래 업무일지 반영) */}
       {isSelf && (
         <Reveal className="panel" style={{ padding: "1.5rem 1.6rem", margin: "22px 0", borderColor: "var(--accent)" }}>
-          <WorklogForm personId={id} half={half} kpis={worklogKpis} deptCategories={deptCategories} members={worklogMembers} />
+          <WorklogForm personId={id} half={half} kpis={worklogKpis} deptCategories={deptCategories} members={worklogMembers} defaultDate={asOfISO()} />
         </Reveal>
       )}
 
@@ -134,9 +141,9 @@ export default async function StaffCard({ params, searchParams }: { params: Prom
         <Reveal className="panel" style={{ padding: "1.4rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6 }}>
           <ArcGauge value={ev.rawTotal} max={ev.scale} displayMax={ev.scale} color={gradeColor} grade={ev.rel} size={210} />
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: -2 }}>
-            <GradeBadge grade={ev.rel} size="lg" />
+            {ev.rel ? <GradeBadge grade={ev.rel} size="lg" /> : <GradeHidden size="lg" />}
             <div style={{ fontSize: "0.82rem", color: "var(--text-2)", lineHeight: 1.35 }}>
-              {isFunc ? "기능직 200점" : "정기평가 90점"} 체계<br />강제배분 등급 <b>{ev.rel}</b> · 정규화 <span className="mono">{ev.comp}</span>/100
+              {isFunc ? "기능직 200점" : "정기평가 90점"} 체계<br />강제배분 등급 <b>{ev.rel ?? "비공개"}</b> · 정규화 <span className="mono">{ev.comp}</span>/100
             </div>
           </div>
           <div style={{ display: "flex", gap: 24, marginTop: 12, borderTop: "1px solid var(--border)", paddingTop: 12, width: "100%", justifyContent: "center" }}>
@@ -249,7 +256,17 @@ export default async function StaffCard({ params, searchParams }: { params: Prom
       {/* MVP ② 평가자 — 위 업무일지를 근거로 5영역 점수·코멘트 입력 */}
       {isEvaluator && (
         <Reveal className="panel" style={{ padding: "1.5rem 1.6rem", marginBottom: 20, borderColor: "var(--area-I)" }} delay={0.04}>
-          <EvalForm evalId={ev.evalId} personId={id} areas={evalAreas} comment={ev.chairC ?? ""} status={ev.status} />
+          <EvalForm evalId={ev.evalId} personId={id} areas={evalAreas} comment={ev.chairC ?? ""} transitions={evalTx} />
+        </Reveal>
+      )}
+
+      {/* Stage2 리뷰어 — 개별 업무일지(실적) 반려(rejectActivity·사유코드) */}
+      {isReviewer && claimItems.length > 0 && (
+        <Reveal className="panel" style={{ padding: "1.4rem 1.6rem", marginBottom: 20, borderColor: "var(--warn)" }} delay={0.04}>
+          <div className="eyebrow" style={{ color: "var(--warn)" }}>실적 검증 · 항목 반려</div>
+          <h2 style={{ fontSize: "1.1rem", margin: "4px 0 6px" }}>업무일지 근거 반려</h2>
+          <p style={{ fontSize: "0.74rem", color: "var(--muted)", margin: "0 0 14px", lineHeight: 1.6 }}>증빙 미비·중복·기간 불일치 등 근거가 부족한 개별 업무일지를 사유코드와 함께 반려합니다. 반려된 실적은 재작성·재제출 대상이 됩니다.</p>
+          <ItemRejectList items={claimItems} />
         </Reveal>
       )}
 
@@ -271,6 +288,18 @@ function KV({ label, value, color }: { label: string; value: string; color?: str
       <div style={{ fontSize: "0.72rem", color: "var(--muted)" }}>{label}</div>
       <div className="mono" style={{ fontSize: "1.1rem", fontWeight: 700, color: color ?? "var(--text)" }}>{value}</div>
     </div>
+  );
+}
+
+// 등급 미공개(확정·통지 전) 시 배지 자리에 표시하는 플레이스홀더.
+function GradeHidden({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
+  const dim = size === "lg" ? "2.2rem" : size === "sm" ? "1.3rem" : "1.7rem";
+  const fs = size === "lg" ? "1rem" : size === "sm" ? "0.62rem" : "0.85rem";
+  return (
+    <span className="mono" aria-label="등급 비공개 (확정 전)" title="확정 전 · 등급 비공개"
+      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: dim, height: dim, borderRadius: 6, fontWeight: 700, fontSize: fs, color: "var(--muted)", background: "var(--surface-2)", border: "1px dashed var(--border-strong)" }}>
+      –
+    </span>
   );
 }
 

@@ -2,16 +2,25 @@
   "name": "kmu-perf-system",
   "version": "0.1.0",
   "private": true,
-  "description": "국민대학교 성과관리통합시스템 (Phase 2 프로토타입)",
+  "description": "국민대학교 직원 성과평가·발전계획 KPI·성과보상 관리 프로토타입",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "nas:build": "bash deploy/synology/build-image.sh",
     "db:init": "tsx scripts/init-db.ts",
+    "db:migrate": "node scripts/migrate.mjs",
     "db:seed": "tsx scripts/seed.ts",
     "db:validate": "tsx scripts/validate.ts",
-    "db:rebuild": "npm run db:init && npm run db:seed && npm run db:validate"
+    "db:rebuild": "npm run db:init && npm run db:migrate && npm run db:seed && npm run org:import && npm run demo:staffing && npm run db:validate",
+    "org:import": "tsx scripts/import-official-org.ts",
+    "demo:staffing": "tsx scripts/seed-demo-staffing.ts",
+    "snapshot:demo": "tsx scripts/snapshot-demo.ts",
+    "db:validate:demo": "KMU_DB_PATH=data/kmu-demo.db tsx scripts/validate.ts --mode=demo",
+    "test:strategy-reward": "tsx scripts/test-strategy-reward.ts",
+    "test:official-org": "tsx scripts/test-official-org-registry.ts",
+    "test:demo-staffing": "tsx scripts/test-demo-staffing.ts",
+    "harvest": "tsx src/harvest/cli.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.2.7",
@@ -33,6 +42,7 @@
     "autoprefixer": "^10.4.20",
     "postcss": "^8.5.1",
     "seedrandom": "^3.0.5",
+    "server-only": "^0.0.1",
     "tailwindcss": "^3.4.17",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3"

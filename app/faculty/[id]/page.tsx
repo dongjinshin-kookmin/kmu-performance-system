@@ -25,12 +25,12 @@ export default async function FacultyCard({ params }: { params: Promise<{ id: st
   if (!h) return <Denied title="대상을 찾을 수 없습니다" reason="존재하지 않는 교원입니다." />;
   if (!perm.ok) return <Denied reason={perm.reason} />;
 
-  const ev = facultyEval(id);
+  const ev = facultyEval(id, undefined, s);
   const areas = facultyAreas(id);
   const trend = facultyTrend(id);
   const pctl = compositePercentile(id);
   const total = +(ev.comp + ev.bonus).toFixed(1);
-  const gradeColor = `var(--grade-${ev.rel})`;
+  const gradeColor = ev.rel ? `var(--grade-${ev.rel})` : "var(--accent)"; // 등급 비공개 시 중립색
   const scoreMax = facultyScoreMax();
   const RANK_META: Record<string, { label: string; color: string }> = {
     ALL: { label: "종합", color: "var(--accent)" },
@@ -55,7 +55,7 @@ export default async function FacultyCard({ params }: { params: Promise<{ id: st
           <h1 style={{ fontSize: "1.5rem", margin: "8px 0 4px" }}>{unitLabel} 교원 (익명)</h1>
           <p style={{ color: "var(--muted)", fontSize: "0.82rem" }}>개인 식별·원점수는 마스킹되며 백분위 집계만 제공됩니다.{small && <> 소규모 조직(n&lt;{MASK_MIN})은 재식별 방지를 위해 소속을 계열그룹으로, 백분위를 근사값(≈)으로 표시합니다.</>}</p>
           <div style={{ display: "flex", gap: 30, marginTop: 24, alignItems: "center" }}>
-            <div style={{ textAlign: "center" }}><GradeBadge grade={ev.rel} size="lg" /><div style={{ fontSize: "0.72rem", color: "var(--muted)", marginTop: 6 }}>등급</div></div>
+            <div style={{ textAlign: "center" }}>{ev.rel ? <GradeBadge grade={ev.rel} size="lg" /> : <GradeHidden size="lg" />}<div style={{ fontSize: "0.72rem", color: "var(--muted)", marginTop: 6 }}>등급</div></div>
             <div><div className="eyebrow">계열그룹 백분위</div><div className="mono" style={{ fontSize: "2rem", fontWeight: 700 }}>{small && "≈"}<CountUp value={gp} suffix="%ile" /></div></div>
             <div><div className="eyebrow">전체 백분위</div><div className="mono" style={{ fontSize: "2rem", fontWeight: 700 }}>{small && "≈"}<CountUp value={up} suffix="%ile" /></div></div>
           </div>
@@ -105,7 +105,7 @@ export default async function FacultyCard({ params }: { params: Promise<{ id: st
         <Reveal className="panel" style={{ padding: "1.4rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6 }}>
           <ArcGauge value={total} max={scoreMax.base} displayMax={scoreMax.base} color={gradeColor} grade={ev.rel} size={210} />
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: -2 }}>
-            <GradeBadge grade={ev.rel} size="lg" />
+            {ev.rel ? <GradeBadge grade={ev.rel} size="lg" /> : <GradeHidden size="lg" />}
             <div style={{ fontSize: "0.82rem", color: "var(--text-2)", lineHeight: 1.35 }}>
               트랙·계열 기준환산 <b>{scoreMax.base}점</b> 만점<br />가점 <span className="mono" style={{ color: "var(--ok)" }}>+{ev.bonus.toFixed(1)}</span> 포함 · 상한 {scoreMax.bonusCap.toFixed(0)}
             </div>
@@ -236,6 +236,18 @@ export default async function FacultyCard({ params }: { params: Promise<{ id: st
         <PerformanceBreakdown rows={inds} drill={drill} />
       </Reveal>
     </main>
+  );
+}
+
+// 등급 미공개(확정·통지 전) 시 배지 자리에 표시하는 플레이스홀더.
+function GradeHidden({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
+  const dim = size === "lg" ? "2.2rem" : size === "sm" ? "1.3rem" : "1.7rem";
+  const fs = size === "lg" ? "1rem" : size === "sm" ? "0.62rem" : "0.85rem";
+  return (
+    <span className="mono" aria-label="등급 비공개 (확정 전)" title="확정 전 · 등급 비공개"
+      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: dim, height: dim, borderRadius: 6, fontWeight: 700, fontSize: fs, color: "var(--muted)", background: "var(--surface-2)", border: "1px dashed var(--border-strong)" }}>
+      –
+    </span>
   );
 }
 

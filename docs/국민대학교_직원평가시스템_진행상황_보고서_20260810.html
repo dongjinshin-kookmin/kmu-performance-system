@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>국민대학교 직원평가시스템 성숙화 진행상황 보고</title>
+  <style>
+    :root {
+      --ink: #10233f;
+      --muted: #596980;
+      --line: #d9e2ee;
+      --panel: #ffffff;
+      --canvas: #f3f6fa;
+      --blue: #2459d3;
+      --blue-soft: #eaf0ff;
+      --cyan: #087f8c;
+      --cyan-soft: #e7f7f8;
+      --green: #16745a;
+      --green-soft: #e8f6f0;
+      --amber: #9a5b00;
+      --amber-soft: #fff3d9;
+      --red: #ac2c35;
+      --red-soft: #ffedef;
+      --slate-soft: #edf1f6;
+      --shadow: 0 16px 38px rgba(16, 35, 63, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      line-height: 1.58;
+      word-break: keep-all;
+    }
+    a { color: inherit; }
+    button { font: inherit; }
+    .shell { width: 100%; max-width: 1240px; min-width: 0; margin: 0 auto; padding: 0 28px 72px; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      margin: 0 -28px 28px;
+      padding: 52px 28px 48px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 86% 18%, rgba(73, 194, 208, 0.27), transparent 24%),
+        linear-gradient(128deg, #0d203b 0%, #153d70 56%, #125f70 100%);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      right: -160px;
+      bottom: -300px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 50%;
+      box-shadow: 0 0 0 58px rgba(255,255,255,.04), 0 0 0 118px rgba(255,255,255,.025);
+    }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: end; }
+    .hero-grid > * { min-width: 0; }
+    .eyebrow { margin: 0 0 9px; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .82; }
+    h1 { max-width: 850px; margin: 0; font-size: clamp(32px, 4.4vw, 58px); line-height: 1.14; letter-spacing: -.045em; }
+    .hero-copy { max-width: 800px; margin: 18px 0 0; font-size: 17px; color: rgba(255,255,255,.84); }
+    .hero-meta { width: 300px; max-width: 100%; min-width: 0; padding: 18px 20px; border: 1px solid rgba(255,255,255,.22); border-radius: 16px; background: rgba(255,255,255,.08); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+    .hero-meta dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; margin: 0; font-size: 13px; }
+    .hero-meta dt { color: rgba(255,255,255,.66); }
+    .hero-meta dd { margin: 0; font-weight: 760; }
+
+    .toolbar {
+      position: sticky;
+      z-index: 20;
+      top: 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin: 0 0 28px;
+      padding: 10px;
+      overflow-x: auto;
+      border: 1px solid rgba(217,226,238,.9);
+      border-radius: 14px;
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 8px 24px rgba(16,35,63,.07);
+      backdrop-filter: blur(12px);
+    }
+    .toolbar a, .toolbar button {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 9px;
+      color: var(--muted);
+      background: transparent;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .toolbar a:hover { color: var(--blue); background: var(--blue-soft); }
+    .toolbar button { margin-left: auto; color: #fff; background: var(--ink); }
+
+    .verdict {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: start;
+      padding: 24px;
+      border: 1px solid #b9cafa;
+      border-left: 6px solid var(--blue);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #fff, var(--blue-soft));
+      box-shadow: var(--shadow);
+    }
+    .verdict-mark { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 15px; color: #fff; background: var(--blue); font-size: 22px; font-weight: 900; }
+    .verdict h2 { margin: 0 0 7px; font-size: 22px; }
+    .verdict p { margin: 0; color: #344d6e; }
+
+    section { margin-top: 42px; scroll-margin-top: 82px; }
+    .section-head { display: flex; gap: 22px; align-items: end; justify-content: space-between; margin-bottom: 18px; }
+    .section-head h2 { margin: 0; font-size: clamp(25px, 3vw, 34px); letter-spacing: -.035em; }
+    .section-head p { max-width: 650px; margin: 0; color: var(--muted); font-size: 14px; }
+
+    .metric-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 18px; }
+    .metric { min-height: 126px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: 0 8px 24px rgba(16,35,63,.05); }
+    .metric strong { display: block; font-size: 34px; line-height: 1; letter-spacing: -.04em; }
+    .metric span { display: block; margin-top: 11px; color: var(--muted); font-size: 13px; }
+    .metric small { display: block; margin-top: 5px; color: var(--green); font-weight: 800; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+    .chip, .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      line-height: 1;
+      font-weight: 850;
+      letter-spacing: .015em;
+      white-space: nowrap;
+    }
+    .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .done { color: var(--green); background: var(--green-soft); }
+    .partial { color: var(--amber); background: var(--amber-soft); }
+    .blocked { color: var(--red); background: var(--red-soft); }
+    .next { color: #526276; background: var(--slate-soft); }
+
+    .diagram-card, .card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); }
+    .diagram-card { min-width: 0; padding: 18px; }
+    .svg-scroll { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; padding-bottom: 3px; }
+    .diagram { display: block; width: 100%; min-width: 980px; height: auto; }
+    .diagram .node { filter: drop-shadow(0 7px 11px rgba(16,35,63,.08)); }
+    .diagram .node-title { font-size: 15px; font-weight: 850; fill: var(--ink); }
+    .diagram .node-value { font-size: 27px; font-weight: 900; fill: var(--ink); }
+    .diagram .node-note { font-size: 11.5px; fill: var(--muted); }
+    .diagram .link-label { font-size: 11px; font-weight: 750; fill: var(--muted); }
+    .diagram .tag-text { font-size: 10px; font-weight: 900; }
+    .caption { margin: 12px 2px 0; color: var(--muted); font-size: 12px; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { padding: 22px; }
+    .card h3 { margin: 0 0 14px; font-size: 18px; letter-spacing: -.02em; }
+    .card p { color: var(--muted); }
+    .fact-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .fact-list li { display: grid; grid-template-columns: 118px 1fr; gap: 12px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); font-size: 13px; }
+    .fact-list li:last-child { padding-bottom: 0; border-bottom: 0; }
+    .fact-list strong { color: var(--muted); }
+
+    .matrix { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); }
+    .matrix th, .matrix td { padding: 14px 15px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 13px; }
+    .matrix th { color: #4e6077; background: #f7f9fc; font-size: 12px; }
+    .matrix tr:last-child td { border-bottom: 0; }
+    .matrix td:first-child { width: 16%; font-weight: 820; }
+    .matrix td:nth-child(2) { width: 14%; }
+    .matrix code { font-size: 11px; }
+
+    .blocker-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .blocker { position: relative; overflow: hidden; min-height: 190px; padding: 20px; border: 1px solid #f1bdc2; border-radius: 16px; background: #fff; }
+    .blocker::before { content: attr(data-no); position: absolute; right: 12px; top: -16px; color: var(--red-soft); font-size: 90px; line-height: 1; font-weight: 950; }
+    .blocker h3, .blocker p { position: relative; }
+    .blocker h3 { margin: 16px 0 7px; font-size: 17px; }
+    .blocker p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .timeline { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+    .timeline::before { content: ""; position: absolute; top: 26px; left: 7%; right: 7%; height: 3px; background: #ced8e7; }
+    .milestone { position: relative; padding-top: 55px; }
+    .milestone::before { content: ""; position: absolute; z-index: 1; top: 16px; left: 18px; width: 18px; height: 18px; border: 5px solid #fff; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 2px var(--blue); }
+    .milestone.future::before { background: #fff; box-shadow: 0 0 0 2px #9eacbd; }
+    .milestone .date { display: block; color: var(--blue); font-size: 12px; font-weight: 900; }
+    .milestone.future .date { color: #67788e; }
+    .milestone h3 { margin: 4px 0 5px; font-size: 14px; }
+    .milestone p { margin: 0; color: var(--muted); font-size: 12px; }
+
+    details { border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    summary { padding: 15px 18px; cursor: pointer; font-size: 14px; font-weight: 850; }
+    details[open] summary { border-bottom: 1px solid var(--line); }
+    .details-body { padding: 16px; overflow-x: auto; }
+    .rate-table { width: 100%; min-width: 760px; border-collapse: collapse; }
+    .rate-table th, .rate-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); font-size: 12px; text-align: right; }
+    .rate-table th { color: var(--muted); background: #f8fafc; }
+    .rate-table th:first-child, .rate-table th:nth-child(2), .rate-table td:first-child, .rate-table td:nth-child(2) { text-align: left; }
+    .rate-table tr:last-child td { border-bottom: 0; }
+
+    .evidence-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .evidence { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .evidence h3 { margin: 0 0 6px; font-size: 14px; }
+    .evidence p { margin: 0; color: var(--muted); font-size: 12px; }
+    code { padding: 2px 5px; border-radius: 5px; background: #eef2f7; font-family: "SFMono-Regular", Consolas, monospace; word-break: break-all; }
+    .artifact-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .artifact-list a { display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--blue); background: #fff; text-decoration: none; font-size: 13px; font-weight: 760; }
+    .artifact-list a:hover { border-color: #a9bdf1; background: var(--blue-soft); }
+
+    .footnote { margin-top: 36px; padding: 22px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .footnote strong { color: var(--ink); }
+    .screen-only { display: inline-flex; }
+
+    @media (max-width: 980px) {
+      .hero-grid, .two-col { grid-template-columns: 1fr; }
+      .hero-meta { width: 100%; max-width: 440px; }
+      .metric-grid { grid-template-columns: repeat(3, 1fr); }
+      .blocker-grid { grid-template-columns: repeat(2, 1fr); }
+      .timeline { grid-template-columns: repeat(3, 1fr); row-gap: 20px; }
+      .timeline::before { display: none; }
+      .evidence-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      html, body { max-width: 100%; overflow-x: hidden; }
+      body { word-break: keep-all; overflow-wrap: break-word; }
+      .shell { padding: 0 16px 46px; }
+      .hero { margin: 0 -16px 20px; padding: 38px 20px 32px; }
+      .hero-grid { gap: 22px; }
+      .hero-grid > *, .verdict > *, .section-head > *, .metric-grid > *, .two-col > * { min-width: 0; }
+      h1 { max-width: 100%; min-width: 0; font-size: clamp(28px, 9vw, 42px); letter-spacing: -.035em; word-break: keep-all; overflow-wrap: break-word; }
+      h2, h3, .hero-copy { word-break: keep-all; overflow-wrap: break-word; }
+      .hero-copy { font-size: 15px; }
+      .toolbar { top: 6px; margin-bottom: 20px; }
+      .verdict { grid-template-columns: 1fr; }
+      .metric-grid { grid-template-columns: repeat(2, 1fr); }
+      .blocker-grid, .timeline { grid-template-columns: 1fr; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 7px; }
+      .matrix { display: block; overflow-x: auto; }
+      .matrix table { min-width: 760px; }
+      .fact-list li { grid-template-columns: 1fr; gap: 2px; }
+    }
+
+    @page { size: A4; margin: 12mm; }
+    @media print {
+      body { background: #fff; font-size: 10pt; }
+      .shell { max-width: none; padding: 0; }
+      .hero { margin: 0 0 18px; padding: 28px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .toolbar, .screen-only { display: none !important; }
+      section { margin-top: 24px; break-inside: avoid; }
+      .diagram-card, .card, .metric, .matrix, .blocker, details { box-shadow: none; break-inside: avoid; }
+      .svg-scroll { overflow: visible; }
+      .diagram { min-width: 0; }
+      .metric-grid { grid-template-columns: repeat(6, 1fr); }
+      .blocker-grid { grid-template-columns: repeat(4, 1fr); }
+      .timeline { grid-template-columns: repeat(6, 1fr); }
+      details { break-before: page; }
+      details > .details-body { display: block; }
+      a { text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="top">
+    <header class="hero">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">KMU Employee Performance Management</p>
+          <h1>직원평가시스템 성숙화<br>진행상황 보고</h1>
+          <p class="hero-copy">발전계획·KPI·공식 조직원장·DEMO 인력설계·부서·실행담당자·성과보상을 감사 가능한 계보로 연결하는 직원 전용 성과관리 프로토타입의 현재 상태를 보고합니다.</p>
+        </div>
+        <aside class="hero-meta" aria-label="보고서 기본정보">
+          <dl>
+            <dt>기준일</dt><dd>2026. 8. 10.</dd>
+            <dt>제출 목표</dt><dd>2026. 8. 20.</dd>
+            <dt>잔여 기간</dt><dd>D-10</dd>
+            <dt>제품 범위</dt><dd>직원평가 전용</dd>
+            <dt>현재 단계</dt><dd>Phase 2A · DEMO DRAFT</dd>
+            <dt>운영 판정</dt><dd>운영 전·실지급 차단</dd>
+          </dl>
+        </aside>
+      </div>
+    </header>
+
+    <nav class="toolbar" aria-label="보고서 목차">
+      <a href="#summary">요약</a>
+      <a href="#demo-staffing">DEMO 인력설계</a>
+      <a href="#strategy">발전계획 계보</a>
+      <a href="#reward">보상 관계도</a>
+      <a href="#maturity">성숙도</a>
+      <a href="#blockers">운영 차단</a>
+      <a href="#roadmap">8/20 로드맵</a>
+      <a href="#evidence">검증</a>
+      <button type="button" onclick="window.print()" class="screen-only">인쇄·PDF 저장</button>
+    </nav>
+
+    <main>
+      <section id="summary" aria-labelledby="summary-title">
+        <div class="verdict">
+          <div class="verdict-mark" aria-hidden="true">!</div>
+          <div>
+            <h2 id="summary-title">핵심 판정: Phase 2A DEMO 인력설계까지 확장, 실제 직원평가 운영은 미완료</h2>
+            <p>최신 VISION 2035 기준선, 공식 홈페이지 조직도 원문, 직급별 직무연구비표와 10/80/10·300/100/0 보상정책을 관리자 원장으로 구현했다. 공식 조직 raw 330개는 전부 미검수이며 정본·평가부서로 자동 확정하지 않았다. 별도 DEMO 초안에서 83개를 가상 평가부서 후보로 분류하고 328명의 읽기 전용 preview를 계산했지만, 공식 원장 변경과 실제 직원 투영은 모두 0건이다. 실제 실행담당자·평가대상 명부·공식 표준화점수도 0건이므로 현재 산출물은 SHADOW/DEMO이며 실지급 시스템이 아니다.</p>
+          </div>
+        </div>
+
+        <div class="metric-grid" aria-label="핵심 수치">
+          <div class="metric"><strong>4</strong><span>발전전략</span><small>VERIFIED</small></div>
+          <div class="metric"><strong>10</strong><span>핵심과제</span><small>VERIFIED</small></div>
+          <div class="metric"><strong>40</strong><span>실행과제</span><small>VERIFIED</small></div>
+          <div class="metric"><strong>18</strong><span>공식 KPI</span><small>VERIFIED</small></div>
+          <div class="metric"><strong>90</strong><span>2025~2029 목표셀</span><small>VERIFIED</small></div>
+          <div class="metric"><strong>157</strong><span>원문 관련부서 관계</span><small>VERIFIED</small></div>
+        </div>
+        <div class="two-col" style="margin-top:16px">
+          <article class="card">
+            <h3>Phase 2A 관리자 기반</h3>
+            <ul class="fact-list">
+              <li><strong>관리 영역</strong><span>7개 · 발전계획, KPI, 공식 조직원장, DEMO 인력설계, 부서 매핑, 실행 담당자, 성과보상</span></li>
+              <li><strong>DB schema</strong><span><span class="status done">015 APPLIED</span></span></li>
+              <li><strong>쓰기 안전</strong><span>서명 권한 재검증·행 버전 충돌 차단·감사 전후값 기록</span></li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>공식 조직원장 현재값</h3>
+            <ul class="fact-list">
+              <li><strong>공식 raw</strong><span>330개 · 원문명·deptCd·공식 URL 불변 보존</span></li>
+              <li><strong>수동 검수</strong><span><span class="status partial">미검수 330</span> · 자동 이름병합 0건</span></li>
+              <li><strong>정본·연결</strong><span>정본 0건 · 승인 crosswalk 0건</span></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="demo-staffing" aria-labelledby="demo-staffing-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow" style="color:var(--amber);opacity:1">Phase 2A · synthetic staffing sidecar</p>
+            <h2 id="demo-staffing-title">공식 조직원장과 DEMO 인력가정의 분리</h2>
+          </div>
+          <p>공식 raw를 변경하지 않고 가상 평가부서·규모·역할을 sidecar 초안으로 검토합니다. 아래 수치는 실제 조직·직원 현황이 아닙니다.</p>
+        </div>
+        <div class="legend" aria-label="DEMO 상태 범례">
+          <span class="chip partial">DEMO DRAFT</span>
+          <span class="chip next">공식 검수와 분리</span>
+          <span class="chip done">읽기 전용 preview</span>
+          <span class="chip blocked">실제 투영 0</span>
+        </div>
+        <div class="diagram-card">
+          <div class="svg-scroll">
+            <svg class="diagram" viewBox="0 0 1200 450" role="img" aria-labelledby="demo-svg-title demo-svg-desc">
+              <title id="demo-svg-title">공식 조직 raw 330개에서 DEMO 인력 328명 preview까지의 분리 흐름</title>
+              <desc id="demo-svg-desc">공식 미검수 raw 330개를 별도 DEMO 규칙으로 분류해 우선후보 51개와 경계검토 32개, 합계 83개를 포함했다. 247개는 제외했다. 규모밴드를 적용한 읽기 전용 가상직원 preview는 328명이고, 실제 dim_person 투영은 0명이다. 기존 합성 기준선 25개 조직 100명은 별도로 보존한다.</desc>
+              <defs>
+                <marker id="arrow-demo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c48629"/></marker>
+                <marker id="arrow-demo-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7290bb"/></marker>
+                <marker id="arrow-demo-stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c85b64"/></marker>
+              </defs>
+
+              <g stroke="#c48629" stroke-width="3" stroke-dasharray="7 6" fill="none" marker-end="url(#arrow-demo)">
+                <path d="M200 215 C230 215 230 80 260 80"/>
+                <path d="M200 215 H260"/>
+                <path d="M200 215 C230 215 230 325 260 325"/>
+                <path d="M435 80 C470 80 470 125 510 125"/>
+                <path d="M435 200 C470 200 470 160 510 160"/>
+              </g>
+              <g stroke="#7290bb" stroke-width="3" fill="none" marker-end="url(#arrow-demo-blue)">
+                <path d="M595 225 V270"/>
+                <path d="M680 325 C725 325 720 158 760 158"/>
+              </g>
+              <g stroke="#c85b64" stroke-width="3" stroke-dasharray="7 6" fill="none" marker-end="url(#arrow-demo-stop)"><path d="M940 158 H1010"/></g>
+
+              <g class="node" transform="translate(30 150)">
+                <rect width="170" height="130" rx="16" fill="#eaf0ff" stroke="#9eb5ed"/>
+                <text x="16" y="29" class="node-title">공식 조직 raw</text><text x="16" y="72" class="node-value">330</text>
+                <text x="16" y="96" class="node-note">검수 PENDING 330</text><text x="16" y="115" class="node-note">정본·crosswalk 0</text>
+              </g>
+              <g class="node" transform="translate(260 30)">
+                <rect width="175" height="100" rx="16" fill="#e8f6f0" stroke="#92cfba"/>
+                <text x="16" y="28" class="node-title">PRIMARY</text><text x="16" y="67" class="node-value" fill="#16745a">51</text><text x="68" y="67" class="node-note">개 우선후보</text><text x="16" y="86" class="node-note">내부확인 필수</text>
+              </g>
+              <g class="node" transform="translate(260 150)">
+                <rect width="175" height="100" rx="16" fill="#fff3d9" stroke="#e4bc72"/>
+                <text x="16" y="28" class="node-title">REVIEW_REQUIRED</text><text x="16" y="67" class="node-value" fill="#9a5b00">32</text><text x="68" y="67" class="node-note">개 경계검토</text><text x="16" y="86" class="node-note">법인·상근·평가선 확인</text>
+              </g>
+              <g class="node" transform="translate(260 270)">
+                <rect width="175" height="110" rx="16" fill="#edf1f6" stroke="#bdc8d6"/>
+                <text x="16" y="28" class="node-title">DEMO 제외</text><text x="16" y="67" class="node-value">247</text><text x="16" y="89" class="node-note">컨테이너 50 + 기본제외 197</text>
+              </g>
+              <g class="node" transform="translate(510 90)">
+                <rect width="170" height="135" rx="16" fill="#fff3d9" stroke="#e4bc72"/>
+                <text x="16" y="29" class="node-title">DEMO 포함후보</text><text x="16" y="72" class="node-value" fill="#9a5b00">83</text>
+                <text x="16" y="97" class="node-note">51 + 32 · 시나리오 DRAFT</text><rect x="16" y="108" width="93" height="18" rx="9" fill="#fff"/><text x="62" y="121" text-anchor="middle" class="tag-text" fill="#9a5b00">공식 확정 아님</text>
+              </g>
+              <g class="node" transform="translate(510 270)">
+                <rect width="170" height="110" rx="16" fill="#eaf0ff" stroke="#9eb5ed"/>
+                <text x="16" y="28" class="node-title">DEMO 규모밴드</text><text x="16" y="58" class="node-note">S 22 · M 35</text><text x="16" y="80" class="node-note">L 15 · V 11</text><text x="16" y="99" class="node-note">기준 ±1~2명 가감</text>
+              </g>
+              <g class="node" transform="translate(760 90)">
+                <rect width="180" height="135" rx="16" fill="#e7f7f8" stroke="#81c6cc"/>
+                <text x="16" y="29" class="node-title">v_demo_staffing_preview</text><text x="16" y="72" class="node-value" fill="#087f8c">328</text>
+                <text x="16" y="97" class="node-note">명 역할 blueprint</text><rect x="16" y="108" width="79" height="18" rx="9" fill="#fff"/><text x="55" y="121" text-anchor="middle" class="tag-text" fill="#087f8c">READ ONLY</text>
+              </g>
+              <g class="node" transform="translate(1010 90)">
+                <rect width="160" height="135" rx="16" fill="#ffedef" stroke="#e3a1a7"/>
+                <text x="16" y="29" class="node-title">실제 직원 투영</text><text x="16" y="72" class="node-value" fill="#ac2c35">0</text>
+                <text x="16" y="97" class="node-note">dim_person 생성 0</text><text x="16" y="116" class="node-note">잠금·활성화 기능 미제공</text>
+              </g>
+              <g class="node" transform="translate(760 285)">
+                <rect width="180" height="100" rx="16" fill="#edf1f6" stroke="#bdc8d6"/>
+                <text x="16" y="28" class="node-title">LEGACY 별도 보존</text><text x="16" y="65" class="node-value">25 / 100</text><text x="16" y="86" class="node-note">합성 조직 / 가상 직원</text>
+              </g>
+
+              <text x="213" y="143" class="link-label">deptCd 명시 분류</text><text x="452" y="117" class="link-label">후보 합산</text><text x="698" y="249" class="link-label">규모 적용</text><text x="955" y="145" class="link-label">생성 안 함</text>
+            </svg>
+          </div>
+          <p class="caption">83개는 공식 평가부서 명부가 아니라 <code>DEMO_ORG_2026_H2_V1</code> 초안의 검토 후보입니다. 공식 검수상태는 330개 모두 PENDING이고, 운영 명부·평가사이클·보상 모수에는 연결하지 않았습니다.</p>
+        </div>
+
+        <div class="metric-grid" aria-label="Phase 2A 핵심 수치">
+          <div class="metric"><strong>330</strong><span>공식 raw 참조</span><small style="color:var(--amber)">미검수 330</small></div>
+          <div class="metric"><strong>83</strong><span>DEMO 포함후보</span><small style="color:var(--amber)">DRAFT ONLY</small></div>
+          <div class="metric"><strong>51</strong><span>PRIMARY</span><small>우선후보</small></div>
+          <div class="metric"><strong>32</strong><span>REVIEW_REQUIRED</span><small style="color:var(--amber)">경계검토</small></div>
+          <div class="metric"><strong>247</strong><span>DEMO 제외</span><small style="color:var(--muted)">가상인원 0</small></div>
+          <div class="metric"><strong>328</strong><span>가상직원 preview</span><small>READ ONLY</small></div>
+        </div>
+        <div class="two-col" style="margin-top:16px">
+          <article class="card">
+            <h3>시나리오 및 안전경계</h3>
+            <ul class="fact-list">
+              <li><strong>기본 시나리오</strong><span><code>DEMO_ORG_2026_H2_V1</code> · <span class="status partial">DRAFT</span></span></li>
+              <li><strong>공식 원장 쓰기</strong><span>0건 · raw·review·정본·crosswalk 불변</span></li>
+              <li><strong>실제 투영</strong><span><span class="status blocked">0명</span> · <code>dim_person</code>·평가·MBO 미생성</span></li>
+              <li><strong>안전상한</strong><span>preview 최대 600명 · 변경 시 checksum 즉시 stale</span></li>
+              <li><strong>잠금 가드</strong><span>schema 014·015 · 공식 검수 drift·누락·ALIAS/EXCLUDE 충돌 차단</span></li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>규모·기준선 현재값</h3>
+            <ul class="fact-list">
+              <li><strong>규모별 부서</strong><span>S 22 · M 35 · L 15 · V 11 = 83개</span></li>
+              <li><strong>계획 인원</strong><span>규모 기준값에 부서별 ±1~2명 가감 · 합계 328명</span></li>
+              <li><strong>LEGACY 조직</strong><span>25개 합성 기준선 그대로 보존</span></li>
+              <li><strong>LEGACY 직원</strong><span>100명 합성 기준선 그대로 보존</span></li>
+              <li><strong>전환 정책</strong><span>새 DEMO로 자동 전환·덮어쓰기·삭제하지 않음</span></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="strategy" aria-labelledby="strategy-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow" style="color:var(--blue);opacity:1">Strategy lineage</p>
+            <h2 id="strategy-title">발전계획에서 실제 수행자까지</h2>
+          </div>
+          <p>실선은 공식 기준선·확정 연결, 점선은 관리자 검수가 필요한 pilot 연결을 의미합니다.</p>
+        </div>
+        <div class="legend" aria-label="상태 범례">
+          <span class="chip done">검증 완료</span>
+          <span class="chip partial">부분 연결</span>
+          <span class="chip blocked">입력·확정 필요</span>
+          <span class="chip next">후속 설계</span>
+        </div>
+        <div class="diagram-card">
+          <div class="svg-scroll">
+            <svg class="diagram" viewBox="0 0 1200 455" role="img" aria-labelledby="strategy-svg-title strategy-svg-desc">
+              <title id="strategy-svg-title">VISION 2035에서 실제 직원 수행자까지의 연결 상태</title>
+              <desc id="strategy-svg-desc">4대 발전전략에서 10대 핵심과제, 40개 실행과제, 157건 관련부서로 연결된다. 32건만 실제 조직과 직접 일치하고 125건은 검수 필요하며 실제 담당자 배정은 0건이다. 공식 KPI 18개와 목표 90개는 전략 수준 기준선이며 실행과제와의 직접 연결은 후속 검수 대상이다.</desc>
+              <defs>
+                <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7290bb"/></marker>
+                <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c48629"/></marker>
+              </defs>
+
+              <g stroke="#7290bb" stroke-width="3" fill="none" marker-end="url(#arrow-blue)">
+                <path d="M185 110 H225"/><path d="M380 110 H420"/><path d="M575 110 H615"/><path d="M770 110 H810"/>
+              </g>
+              <g stroke="#c48629" stroke-width="3" stroke-dasharray="7 6" fill="none" marker-end="url(#arrow-amber)">
+                <path d="M965 110 H1005"/>
+                <path d="M380 134 C380 230 490 238 535 275"/>
+                <path d="M690 310 H745"/>
+                <path d="M900 310 H1005"/>
+              </g>
+
+              <g class="node" transform="translate(30 54)">
+                <rect width="155" height="112" rx="16" fill="#eaf0ff" stroke="#9eb5ed"/>
+                <text x="16" y="28" class="node-title">KMU VISION 2035</text><text x="16" y="67" class="node-value">1</text><text x="16" y="91" class="node-note">2026-06-09 기준본</text>
+              </g>
+              <g class="node" transform="translate(225 54)">
+                <rect width="155" height="112" rx="16" fill="#e8f6f0" stroke="#92cfba"/>
+                <text x="16" y="28" class="node-title">발전전략</text><text x="16" y="67" class="node-value">4</text><text x="16" y="91" class="node-note">교육·연구·글로벌·경영</text>
+              </g>
+              <g class="node" transform="translate(420 54)">
+                <rect width="155" height="112" rx="16" fill="#e8f6f0" stroke="#92cfba"/>
+                <text x="16" y="28" class="node-title">핵심과제</text><text x="16" y="67" class="node-value">10</text><text x="16" y="91" class="node-note">공식 계층 검증</text>
+              </g>
+              <g class="node" transform="translate(615 54)">
+                <rect width="155" height="112" rx="16" fill="#e8f6f0" stroke="#92cfba"/>
+                <text x="16" y="28" class="node-title">실행과제</text><text x="16" y="67" class="node-value">40</text><text x="16" y="91" class="node-note">p26~59 전수 검증</text>
+              </g>
+              <g class="node" transform="translate(810 54)">
+                <rect width="155" height="112" rx="16" fill="#e8f6f0" stroke="#92cfba"/>
+                <text x="16" y="28" class="node-title">관련부서 원문</text><text x="16" y="67" class="node-value">157</text><text x="16" y="91" class="node-note">40개 과제 coverage</text>
+              </g>
+              <g class="node" transform="translate(1005 38)">
+                <rect width="165" height="144" rx="16" fill="#fff3d9" stroke="#e4bc72"/>
+                <text x="16" y="27" class="node-title">운영 조직·담당자</text>
+                <text x="16" y="60" class="node-note">조직명 직접일치</text><text x="148" y="60" text-anchor="end" class="node-title">32</text>
+                <text x="16" y="86" class="node-note">범위·미해소</text><text x="148" y="86" text-anchor="end" class="node-title" fill="#9a5b00">125</text>
+                <text x="16" y="112" class="node-note">활성 담당자</text><text x="148" y="112" text-anchor="end" class="node-title" fill="#ac2c35">0</text>
+                <rect x="16" y="121" width="92" height="17" rx="8" fill="#fff"/><text x="62" y="133" text-anchor="middle" class="tag-text" fill="#9a5b00">REVIEW NEEDED</text>
+              </g>
+
+              <g class="node" transform="translate(380 255)">
+                <rect width="155" height="112" rx="16" fill="#eaf0ff" stroke="#9eb5ed"/>
+                <text x="16" y="28" class="node-title">공식 KPI</text><text x="16" y="67" class="node-value">18</text><text x="16" y="91" class="node-note">전략 수준 기준선</text>
+              </g>
+              <g class="node" transform="translate(535 255)">
+                <rect width="155" height="112" rx="16" fill="#eaf0ff" stroke="#9eb5ed"/>
+                <text x="16" y="28" class="node-title">5개년 목표</text><text x="16" y="67" class="node-value">90</text><text x="16" y="91" class="node-note">2025~2029</text>
+              </g>
+              <g class="node" transform="translate(745 255)">
+                <rect width="155" height="112" rx="16" fill="#fff3d9" stroke="#e4bc72"/>
+                <text x="16" y="28" class="node-title">과제↔KPI 직접연결</text><text x="16" y="67" class="node-value">미확정</text><text x="16" y="91" class="node-note">원문에 명시적 FK 없음</text>
+              </g>
+              <g class="node" transform="translate(1005 255)">
+                <rect width="165" height="112" rx="16" fill="#edf1f6" stroke="#bdc8d6"/>
+                <text x="16" y="28" class="node-title">부서 KPI→개인목표</text><text x="16" y="67" class="node-value">Pilot</text><text x="16" y="91" class="node-note">실적·증빙·가중치 후속</text>
+              </g>
+
+              <text x="201" y="96" class="link-label">계층</text><text x="396" y="96" class="link-label">계층</text><text x="591" y="96" class="link-label">계층</text><text x="786" y="96" class="link-label">출처</text><text x="981" y="96" class="link-label">해소</text>
+              <text x="910" y="296" class="link-label">candidate link</text>
+            </svg>
+          </div>
+          <p class="caption">관련부서 157건은 원문에 주관·협업 구분이 없습니다. `대학 전체 부서`, `단과대학`, `각 대학원`, `각 사업단`과 같은 범위표현은 원문으로 보존하고, 개별 조직으로 확장하기 전에 성과관리팀·조직담당자의 검수를 받도록 잠겼습니다. 실행과제 상세의 `관련 성과지표(예시)` 150개 bullet은 공식 KPI 18개와 다른 후보 자료이므로 별도 검수 전에는 연결하지 않습니다.</p>
+        </div>
+      </section>
+
+      <section id="reward" aria-labelledby="reward-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow" style="color:var(--cyan);opacity:1">Reward decision flow</p>
+            <h2 id="reward-title">부서평가에서 BND 보상까지</h2>
+          </div>
+          <p>합성 KPI나 개인평가 평균을 대체값으로 쓰지 않고, 성과관리팀이 확정한 부서평가 표준화점수만 받도록 분리했습니다.</p>
+        </div>
+        <div class="diagram-card">
+          <div class="svg-scroll">
+            <svg class="diagram" viewBox="0 0 1200 515" role="img" aria-labelledby="reward-svg-title reward-svg-desc">
+              <title id="reward-svg-title">부서평가 표준화점수와 BND 기준액을 결합하는 보상 SHADOW 흐름</title>
+              <desc id="reward-svg-desc">평가대상 부서명부와 잠금된 표준화점수를 검증한 뒤 순위를 산정하고, 상위 10퍼센트는 BND 300퍼센트, 중간 80퍼센트는 100퍼센트, 하위 10퍼센트는 0퍼센트를 적용한다. 현재 부서명부와 점수는 0건이고 직무연구비표를 BND로 쓰는 승인도 대기 중이어서 급여 내보내기는 차단된다.</desc>
+              <defs>
+                <marker id="arrow-reward" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6f879f"/></marker>
+                <marker id="arrow-stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c85b64"/></marker>
+              </defs>
+
+              <g stroke="#6f879f" stroke-width="3" fill="none" marker-end="url(#arrow-reward)">
+                <path d="M220 104 C270 104 265 190 315 190"/><path d="M220 260 C270 260 265 216 315 216"/>
+                <path d="M485 202 H540"/>
+                <path d="M710 202 C750 202 748 87 795 87"/><path d="M710 202 H795"/><path d="M710 202 C750 202 748 317 795 317"/>
+                <path d="M965 87 C1010 87 995 190 1035 190"/><path d="M965 202 H1035"/><path d="M965 317 C1010 317 995 214 1035 214"/>
+                <path d="M710 420 C880 420 880 242 1035 242"/>
+              </g>
+              <g stroke="#c85b64" stroke-width="3" stroke-dasharray="7 6" fill="none" marker-end="url(#arrow-stop)"><path d="M1120 270 V365"/></g>
+
+              <g class="node" transform="translate(40 54)">
+                <rect width="180" height="100" rx="16" fill="#ffedef" stroke="#e3a1a7"/>
+                <text x="16" y="27" class="node-title">평가대상 부서명부</text><text x="16" y="66" class="node-value" fill="#ac2c35">0</text><text x="54" y="66" class="node-note">건 입력</text><text x="16" y="86" class="node-note">포함·제외 모수 미확정</text>
+              </g>
+              <g class="node" transform="translate(40 210)">
+                <rect width="180" height="100" rx="16" fill="#ffedef" stroke="#e3a1a7"/>
+                <text x="16" y="27" class="node-title">공식 표준화점수</text><text x="16" y="66" class="node-value" fill="#ac2c35">0</text><text x="54" y="66" class="node-note">건 입력</text><text x="16" y="86" class="node-note">LOCKED 점수만 확정 산출</text>
+              </g>
+              <g class="node" transform="translate(315 145)">
+                <rect width="170" height="114" rx="16" fill="#fff3d9" stroke="#e4bc72"/>
+                <text x="16" y="28" class="node-title">완결성·동점 검증</text><text x="16" y="58" class="node-note">명부/점수 누락</text><text x="16" y="79" class="node-note">경계 동점·최소 N=10</text><rect x="16" y="89" width="65" height="17" rx="8" fill="#ffedef"/><text x="48" y="101" text-anchor="middle" class="tag-text" fill="#ac2c35">BLOCKED</text>
+              </g>
+              <g class="node" transform="translate(540 145)">
+                <rect width="170" height="114" rx="16" fill="#e7f7f8" stroke="#81c6cc"/>
+                <text x="16" y="28" class="node-title">전체 정밀도 순위</text><text x="16" y="61" class="node-note">DESC 정렬</text><text x="16" y="82" class="node-note">ROUND_HALF_UP 가정</text><text x="16" y="103" class="node-note">경계 동점 임의 분할 금지</text>
+              </g>
+
+              <g class="node" transform="translate(795 37)">
+                <rect width="170" height="100" rx="16" fill="#e8f6f0" stroke="#92cfba"/>
+                <text x="16" y="27" class="node-title">TOP · 상위 10%</text><text x="16" y="66" class="node-value" fill="#16745a">300%</text><text x="16" y="86" class="node-note">총 목표지급액 3B</text>
+              </g>
+              <g class="node" transform="translate(795 152)">
+                <rect width="170" height="100" rx="16" fill="#eaf0ff" stroke="#9eb5ed"/>
+                <text x="16" y="27" class="node-title">MIDDLE · 10~90%</text><text x="16" y="66" class="node-value" fill="#2459d3">100%</text><text x="16" y="86" class="node-note">기존 BND 유지 B</text>
+              </g>
+              <g class="node" transform="translate(795 267)">
+                <rect width="170" height="100" rx="16" fill="#ffedef" stroke="#e3a1a7"/>
+                <text x="16" y="27" class="node-title">BOTTOM · 하위 10%</text><text x="16" y="66" class="node-value" fill="#ac2c35">0%</text><text x="16" y="86" class="node-note">환수·상계 규칙 미확정</text>
+              </g>
+
+              <g class="node" transform="translate(540 370)">
+                <rect width="170" height="100" rx="16" fill="#fff3d9" stroke="#e4bc72"/>
+                <text x="16" y="27" class="node-title">직급별 직무연구비</text><text x="16" y="66" class="node-value">18</text><text x="54" y="66" class="node-note">개 원문행</text><text x="16" y="86" class="node-note">BND 사용승인 PENDING</text>
+              </g>
+              <g class="node" transform="translate(1035 152)">
+                <rect width="135" height="118" rx="16" fill="#edf1f6" stroke="#bdc8d6"/>
+                <text x="14" y="27" class="node-title">예상액 SHADOW</text><text x="14" y="57" class="node-note">구간·배수 미리보기</text><text x="14" y="78" class="node-note">실지급액 아님</text><rect x="14" y="91" width="82" height="18" rx="9" fill="#fff3d9"/><text x="55" y="104" text-anchor="middle" class="tag-text" fill="#9a5b00">DRAFT ONLY</text>
+              </g>
+              <g class="node" transform="translate(1035 365)">
+                <rect width="135" height="92" rx="16" fill="#ffedef" stroke="#e3a1a7"/>
+                <text x="14" y="27" class="node-title">급여 내보내기</text><text x="14" y="57" class="node-value" fill="#ac2c35">차단</text><text x="14" y="78" class="node-note">승인·예산·대사 미구현</text>
+              </g>
+            </svg>
+          </div>
+          <p class="caption">현재 정책은 `상위 10% 300% / 중간 80% 100% / 하위 10% 0%`를 총 목표지급액 기준으로 표현합니다. 10% 반올림은 `ROUND_HALF_UP`, 경계 동점은 `BLOCK_AT_BOUNDARY`, 최소 모수는 10개 부서로 설정된 초안이며 내부 운영지침 승인 전까지 변경 가능한 DRAFT입니다.</p>
+        </div>
+
+        <div class="two-col" style="margin-top:16px">
+          <div class="card">
+            <h3>보상정책 현재값</h3>
+            <ul class="fact-list">
+              <li><strong>정책 상태</strong><span><span class="status partial">DRAFT</span></span></li>
+              <li><strong>평가 단위</strong><span>직원수가 아닌 평가대상 부서</span></li>
+              <li><strong>점수 원천</strong><span>공식 부서평가 표준화점수</span></li>
+              <li><strong>배수 의미</strong><span>총 목표지급액 300/100/0%</span></li>
+              <li><strong>기준액 상태</strong><span><span class="status blocked">PENDING APPROVAL</span></span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>확정 산출 차단 규칙</h3>
+            <ul class="fact-list">
+              <li><strong>모수</strong><span>대상명부·제외근거 미입력 또는 N&lt;10</span></li>
+              <li><strong>점수</strong><span>누락·명부 밖·비잠금 점수</span></li>
+              <li><strong>동점</strong><span>TOP/MIDDLE·MIDDLE/BOTTOM 경계 동점</span></li>
+              <li><strong>기준액</strong><span>직무연구비→BND 매핑 미승인</span></li>
+              <li><strong>지급</strong><span>예산·환수·승인·급여 export 미구현</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <details style="margin-top:16px">
+          <summary>직급별 직무연구비 원문 18행과 300/100/0% 예시액</summary>
+          <div class="details-body">
+            <table class="rate-table">
+              <thead><tr><th>직종</th><th>직급</th><th>원문 연간액(B)</th><th>TOP 300%(3B)</th><th>MIDDLE 100%(B)</th><th>BOTTOM 0%</th></tr></thead>
+              <tbody>
+                <tr><td>일반직·기술직</td><td>2, 3, 4, 5급(실, 부, 팀장)</td><td>2,050,000</td><td>6,150,000</td><td>2,050,000</td><td>0</td></tr>
+                <tr><td>일반직·기술직</td><td>5급</td><td>1,800,000</td><td>5,400,000</td><td>1,800,000</td><td>0</td></tr>
+                <tr><td>일반직·기술직</td><td>6급</td><td>1,600,000</td><td>4,800,000</td><td>1,600,000</td><td>0</td></tr>
+                <tr><td>일반직·기술직</td><td>7급</td><td>800,000</td><td>2,400,000</td><td>800,000</td><td>0</td></tr>
+                <tr><td>일반직·기술직</td><td>8급</td><td>650,000</td><td>1,950,000</td><td>650,000</td><td>0</td></tr>
+                <tr><td>일반직·기술직</td><td>9급</td><td>500,000</td><td>1,500,000</td><td>500,000</td><td>0</td></tr>
+                <tr><td>기술기능직</td><td>6등급</td><td>800,000</td><td>2,400,000</td><td>800,000</td><td>0</td></tr>
+                <tr><td>기술기능직</td><td>7등급</td><td>650,000</td><td>1,950,000</td><td>650,000</td><td>0</td></tr>
+                <tr><td>기술기능직</td><td>8등급</td><td>500,000</td><td>1,500,000</td><td>500,000</td><td>0</td></tr>
+                <tr><td>기술기능직</td><td>9등급(A,B)</td><td>500,000</td><td>1,500,000</td><td>500,000</td><td>0</td></tr>
+                <tr><td>일반기능직</td><td>6등급</td><td>500,000</td><td>1,500,000</td><td>500,000</td><td>0</td></tr>
+                <tr><td>일반기능직</td><td>7등급</td><td>500,000</td><td>1,500,000</td><td>500,000</td><td>0</td></tr>
+                <tr><td>일반기능직</td><td>8등급</td><td>500,000</td><td>1,500,000</td><td>500,000</td><td>0</td></tr>
+                <tr><td>일반기능직</td><td>9등급(A,B)</td><td>350,000</td><td>1,050,000</td><td>350,000</td><td>0</td></tr>
+                <tr><td>행정기능직</td><td>직급 공란</td><td>500,000</td><td>1,500,000</td><td>500,000</td><td>0</td></tr>
+                <tr><td>고용원</td><td>직급 공란</td><td>350,000</td><td>1,050,000</td><td>350,000</td><td>0</td></tr>
+                <tr><td>수습직원</td><td>직급 공란</td><td>350,000</td><td>1,050,000</td><td>350,000</td><td>0</td></tr>
+                <tr><td>계약직원</td><td>직급 공란</td><td>350,000</td><td>1,050,000</td><td>350,000</td><td>0</td></tr>
+              </tbody>
+            </table>
+            <p class="caption">원문 표제는 `보수규정 제15조의 8 별표 제15-5호(직무연구비)`이며 연간 지급액입니다. 매년 4월 1일 기준 직급을 적용합니다. 이 표를 BND 기준액으로 사용한다는 별도 업무승인은 아직 대기 중입니다.</p>
+          </div>
+        </details>
+      </section>
+
+      <section id="maturity" aria-labelledby="maturity-title">
+        <div class="section-head"><div><p class="eyebrow" style="color:var(--blue);opacity:1">Maturity by user</p><h2 id="maturity-title">사용자별 구현 성숙도</h2></div><p>화면의 존재가 아니라 입력→권한→계산→잠금→이력의 완결성을 기준으로 판정했습니다.</p></div>
+        <table class="matrix">
+          <thead><tr><th>사용자/영역</th><th>현재 판정</th><th>구현된 내용</th><th>운영 전 남은 필수요건</th></tr></thead>
+          <tbody>
+            <tr><td>평가설계자</td><td><span class="status partial">부분 구현</span></td><td>발전계획·KPI·공식 조직원장·DEMO 인력설계·부서 매핑·실행 담당자·성과보상 7개 관리자 영역, 원문스냅샷, 행 버전·감사기록</td><td>공식 조직 330개 수동 검수·정본 공표, DEMO 83개 후보 내부승인, 직위군별 평가표·배점·산식·코호트·평가자 배정 UI 완결</td></tr>
+            <tr><td>피평가자</td><td><span class="status partial">부분 구현</span></td><td>직원 성과카드, 업무일지, 기존 KPI/MBO 표시, 상태조회</td><td>목표합의·중간점검·자기평가·실파일증빙·수정·재제출·이의신청</td></tr>
+            <tr><td>평가자</td><td><span class="status blocked">운영 차단</span></td><td>평가자 배정·RBAC·평가폼·상태전이 골격</td><td>1·2차 배정 역할 불일치 해결, 평가자별 독립 응답·의견·스냅샷, 확정 후 쓰기 차단</td></tr>
+            <tr><td>집계자</td><td><span class="status blocked">운영 차단</span></td><td>읽기용 분포·현황과 보상 SHADOW 미리보기</td><td>직원 전용 집계큐, 재현 가능한 점수·등급 엔진, 오류·누락큐, 동결·통지·급여 대사</td></tr>
+            <tr><td>인증·개인정보</td><td><span class="status partial">부분 보완</span></td><td>익명 기본권한을 PUBLIC_DEMO로 낮춤, 관리자 서명세션·활성 HR·비대리 검증, 운영 개발로그인 기본 차단</td><td>대학 SSO, 전 화면 행 수준 권한, 접근·다운로드 감사, 보유·파기·백업</td></tr>
+            <tr><td>배포·SaaS</td><td><span class="status next">후속</span></td><td>동적 Next.js 빌드와 비식별 정적 데모 export 검증</td><td>최신 변경 커밋·원격배포, SSO·Postgres·테넌트격리·오브젝트스토리지·백그라운드작업</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="blockers" aria-labelledby="blockers-title">
+        <div class="section-head"><div><p class="eyebrow" style="color:var(--red);opacity:1">P0 blockers</p><h2 id="blockers-title">실제 운영을 막는 4가지</h2></div><p>아래 항목은 더 예쁘게 보이는 대시보드보다 먼저 닫아야 할 쓰기 흐름의 결함입니다.</p></div>
+        <div class="blocker-grid">
+          <article class="blocker" data-no="1"><span class="status blocked">P0</span><h3>평가자 배정↔전이 불일치</h3><p>최신 1·2차 배정 200건이 현재 상태전이가 요구하는 역할과 일치하지 않아 평가자가 정상 전이를 수행할 수 없습니다.</p></article>
+          <article class="blocker" data-no="2"><span class="status blocked">P0</span><h3>1·2차 독립 응답 부재</h3><p>평가영역별 1개 행에 저장하는 구조라 1·2차 점수·의견·근거를 독립적으로 보존하지 못합니다.</p></article>
+          <article class="blocker" data-no="3"><span class="status blocked">P0</span><h3>실시간 직원 점수엔진 부재</h3><p>입력 후 총점·등급을 재계산하고 산식버전·입력·출력을 동결하는 운영 엔진이 아직 없습니다.</p></article>
+          <article class="blocker" data-no="4"><span class="status blocked">P0</span><h3>SSO·행 수준 권한 미완료</h3><p>운영용 대학 SSO와 조직·배정 기준의 행 수준 접근통제가 완결되지 않아 개인정보를 다루는 운영배포는 불가합니다.</p></article>
+        </div>
+      </section>
+
+      <section id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-head"><div><p class="eyebrow" style="color:var(--blue);opacity:1">Delivery plan</p><h2 id="roadmap-title">8월 20일까지의 현실적 로드맵</h2></div><p>전 기능 실운영이 아니라, 확인된 규칙만으로 소규모 직원평가 vertical slice 1건을 재현하는 것을 필수 목표로 삼습니다.</p></div>
+        <div class="timeline" aria-label="8월 10일부터 20일까지 일정">
+          <article class="milestone"><span class="date">8/10 · Phase 2A</span><h3>기준선·DEMO 인력설계</h3><p>4/10/40·18/90·157·BND18, raw 330, DEMO 83개/328명, schema 015</p></article>
+          <article class="milestone future"><span class="date">8/11~12</span><h3>내부자료·결정 확보</h3><p>평가표·환산식·조정계수, 부서명부·점수, BND 승인</p></article>
+          <article class="milestone future"><span class="date">8/13~15</span><h3>직원평가 핵심 수직</h3><p>독립 응답, 배정역할, 계산추적, 확정후 쓰기차단</p></article>
+          <article class="milestone future"><span class="date">8/16</span><h3>Feature freeze</h3><p>필수 범위 고정, 데모 코호트·산식버전 동결</p></article>
+          <article class="milestone future"><span class="date">8/17~18</span><h3>결함수정·E2E</h3><p>피평가자 1·1차 1·2차 1·집계자 1 시나리오</p></article>
+          <article class="milestone future"><span class="date">8/19~20</span><h3>문서·배포·평가</h3><p>증거·화면·테스트 결과 동결, 배포 버퍼, 제출</p></article>
+        </div>
+      </section>
+
+      <section id="evidence" aria-labelledby="evidence-title">
+        <div class="section-head"><div><p class="eyebrow" style="color:var(--green);opacity:1">Verification &amp; source control</p><h2 id="evidence-title">검증·소스관리 현황</h2></div><p>시스템 정합성은 통과했지만 최신 변경은 아직 커밋·원격반영·라이브배포되지 않았습니다.</p></div>
+        <div class="two-col">
+          <article class="card">
+            <h3>현재 검증 결과</h3>
+            <ul class="fact-list">
+              <li><strong>DB schema</strong><span><span class="status done">015 APPLIED</span> · 013 DEMO sidecar + 014/015 가드</span></li>
+              <li><strong>전체 validator</strong><span><span class="status done">ALL PASS</span></span></li>
+              <li><strong>외래키</strong><span>0건 위반</span></li>
+              <li><strong>보상 회귀테스트</strong><span>10/80/10·300/100/0·동점·누락·비잠금 차단 PASS</span></li>
+              <li><strong>조직원장 검사</strong><span>raw 330·미검수 330·자동병합 0·정본/crosswalk 0, 멱등수입·원문불변·alias·행버전 PASS</span></li>
+              <li><strong>DEMO 인력검사</strong><span>330=51/32/50/197 · 포함 83 · preview 328 · LEGACY 25/100 · stale·drift·멱등·불변 PASS</span></li>
+              <li><strong>TypeScript</strong><span>오류 0건</span></li>
+              <li><strong>빌드</strong><span>동적 842 pages·정적 export PASS</span></li>
+              <li><strong>정적 안전검사</strong><span>Server Action runtime marker 0건</span></li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Git·배포 상태</h3>
+            <ul class="fact-list">
+              <li><strong>현재 브랜치</strong><span><code>feat/staff-mvp-writeback</code></span></li>
+              <li><strong>원격 비교</strong><span>추적 브랜치보다 20커밋 ahead</span></li>
+              <li><strong>미커밋 변경</strong><span>존재 · 본 Phase 2A 신규·수정 산출물 포함</span></li>
+              <li><strong>최신 관리자 구현</strong><span><span class="status blocked">미커밋</span></span></li>
+              <li><strong>라이브 데모</strong><span><span class="status blocked">최신 변경 미배포</span></span></li>
+              <li><strong>로컬 DB 백업</strong><span>011~015 적용 전·중 백업 보존</span></li>
+              <li><strong>012~015 적용 안전장치</strong><span>기존 DB 백업 보존, migration 원장 기록, 멱등 조직수입·DEMO seed 검증</span></li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="evidence-grid" style="margin-top:16px">
+          <div class="evidence"><h3>VISION 2035 기준본</h3><p><code>KMUVISION2035EDGE_20260609.pdf</code><br>SHA-256 <code>4c752f929cc8d105f541f63aa5d803084c1230be1d2c8630f18fc1cef02e767f</code></p></div>
+          <div class="evidence"><h3>직무연구비 이미지</h3><p><code>IMG_2287.JPG</code><br>SHA-256 <code>c8639db5bab2dd0d541f53c96a41a95c9ab5fb183d7f93273aaf9815bd5cff06</code></p></div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>주요 산출물</h3>
+          <ul class="artifact-list">
+            <li><a href="./국민대학교_직원평가시스템_성숙화_점검및실행계획.md">제출 마스터 문서 v0.4 — 진단·현행규칙·목표구조·8/20 계획</a></li>
+            <li><a href="../db/migrations/011_strategy_reward_admin.sql">전략·KPI·부서·담당자·부서평가·BND·보상 원장</a></li>
+            <li><a href="../db/migrations/012_official_org_registry.sql">공식 조직원장 schema 012 — raw·수동검수·정본·crosswalk 분리</a></li>
+            <li><a href="../db/migrations/013_demo_staffing_scenario.sql">DEMO 인력시나리오 schema 013 — 공식 raw sidecar·규모밴드·읽기 전용 preview</a></li>
+            <li><a href="../db/migrations/014_demo_staffing_preview_guard.sql">DEMO preview schema 014 — 변경 시 checksum stale·잠금 가드</a></li>
+            <li><a href="../db/migrations/015_demo_staffing_review_guard.sql">공식 검수 연동 schema 015 — 검수행 삭제·drift·누락 차단</a></li>
+            <li><a href="../data/kmu-official-org-nodes-20260810.json">국민대학교 공식 홈페이지 조직 원문 330개 스냅샷</a></li>
+            <li><a href="./국민대학교_가상직원_평가승진_데이터설계_20260810.md">가상직원·조직·평가·교육·승진 데이터 설계</a></li>
+            <li><a href="../app/admin/performance/page.tsx">성과설계 관리자 페이지</a></li>
+            <li><a href="../data/validation-report.txt">전체 데이터 정합성 검증보고서</a></li>
+            <li><a href="../scripts/test-strategy-reward.ts">보상 경계·동점·누락·비잠금 회귀테스트</a></li>
+            <li><a href="../scripts/test-demo-staffing.ts">DEMO 330개 분류·83개 후보·328명 preview·LEGACY 25/100 불변 회귀테스트</a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footnote">
+      <strong>주의:</strong> 이 보고서의 `완료`는 관리자 원장·DEMO preview·SHADOW 검증 범위의 완료를 의미하며, 국민대학교 직원평가를 실제로 운영하거나 성과급을 지급할 수 있다는 의미가 아닙니다. 현행규칙 확정·직원평가 쓰기흐름·SSO·개인정보·급여대사가 완료되기 전까지는 운영배포와 실지급을 차단합니다.
+      <br><br>문서 버전 1.1 · 기준일 2026-08-10 · 국민대학교 직원평가시스템 성숙화 프로젝트
+    </footer>
+  </div>
+</body>
+</html>

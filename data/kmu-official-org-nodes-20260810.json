@@ -1,0 +1,1669 @@
+{
+  "schema_version": "1.0",
+  "captured_at": "2026-08-10T15:36:27+09:00",
+  "source": {
+    "title": "국민대학교 대학조직",
+    "url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/index.do",
+    "sha256": "9bf4904bf5211ebeab60218ab97a63404e2a735ea01361c96b2737e99a920ff8",
+    "extraction": "visible DOM anchors with unique deptCd"
+  },
+  "record_count": 330,
+  "scope_notes": [
+    "홈페이지에 현재 노출된 조직 노드의 원문 명칭 기준선이다.",
+    "직원 재직 여부·직원평가 단위·부서성과평가 단위·보상 모집단 여부는 이 파일만으로 확정하지 않는다.",
+    "개인 이름·전화번호·이메일 등 개인정보는 수집하지 않았다.",
+    "조직명은 식별자로 사용하지 않고 source_dept_cd와 향후 내부 불변 org_uid를 분리한다."
+  ],
+  "nodes": [
+    {
+      "source_dept_cd": "10264",
+      "name_raw": "경력개발지원단",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10264"
+    },
+    {
+      "source_dept_cd": "10328",
+      "name_raw": "미래혁신단",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10328"
+    },
+    {
+      "source_dept_cd": "10345",
+      "name_raw": "글로벌 사업단",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10345"
+    },
+    {
+      "source_dept_cd": "10384",
+      "name_raw": "앵커사업단",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10384"
+    },
+    {
+      "source_dept_cd": "10275",
+      "name_raw": "대학혁신추진단",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10275"
+    },
+    {
+      "source_dept_cd": "10295",
+      "name_raw": "통일교육사업단",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10295"
+    },
+    {
+      "source_dept_cd": "10343",
+      "name_raw": "SW중심대학 사업단",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10343"
+    },
+    {
+      "source_dept_cd": "10003",
+      "name_raw": "비서실",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10003"
+    },
+    {
+      "source_dept_cd": "10064",
+      "name_raw": "종합서비스센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10064"
+    },
+    {
+      "source_dept_cd": "10216",
+      "name_raw": "대학직장예비군연대",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10216"
+    },
+    {
+      "source_dept_cd": "10070",
+      "name_raw": "교무처",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10070"
+    },
+    {
+      "source_dept_cd": "10072",
+      "name_raw": "교무팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10072"
+    },
+    {
+      "source_dept_cd": "10074",
+      "name_raw": "교원지원팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10074"
+    },
+    {
+      "source_dept_cd": "10369",
+      "name_raw": "오메가스쿨센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10369"
+    },
+    {
+      "source_dept_cd": "10080",
+      "name_raw": "학생처",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10080"
+    },
+    {
+      "source_dept_cd": "10082",
+      "name_raw": "학생지원팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10082"
+    },
+    {
+      "source_dept_cd": "10084",
+      "name_raw": "병무지원팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10084"
+    },
+    {
+      "source_dept_cd": "10238",
+      "name_raw": "학생생활상담센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10238"
+    },
+    {
+      "source_dept_cd": "10195",
+      "name_raw": "국제교류처",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10195"
+    },
+    {
+      "source_dept_cd": "10197",
+      "name_raw": "국제교류팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10197"
+    },
+    {
+      "source_dept_cd": "10198",
+      "name_raw": "외국인유학생지원센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10198"
+    },
+    {
+      "source_dept_cd": "10140",
+      "name_raw": "입학처",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10140"
+    },
+    {
+      "source_dept_cd": "10142",
+      "name_raw": "입학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10142"
+    },
+    {
+      "source_dept_cd": "10240",
+      "name_raw": "대외협력처",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10240"
+    },
+    {
+      "source_dept_cd": "10242",
+      "name_raw": "홍보팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10242"
+    },
+    {
+      "source_dept_cd": "10243",
+      "name_raw": "(사진실)",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10243"
+    },
+    {
+      "source_dept_cd": "10246",
+      "name_raw": "대외협력팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10246"
+    },
+    {
+      "source_dept_cd": "10347",
+      "name_raw": "브랜딩디자인센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10347"
+    },
+    {
+      "source_dept_cd": "20279",
+      "name_raw": "글로벌인문ㆍ지역대학",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20279"
+    },
+    {
+      "source_dept_cd": "20286",
+      "name_raw": "글로벌인문ㆍ지역대학 교학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20286"
+    },
+    {
+      "source_dept_cd": "20287",
+      "name_raw": "한국어문학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20287"
+    },
+    {
+      "source_dept_cd": "20288",
+      "name_raw": "국어국문학전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20288"
+    },
+    {
+      "source_dept_cd": "20289",
+      "name_raw": "글로벌한국어전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20289"
+    },
+    {
+      "source_dept_cd": "20290",
+      "name_raw": "영어영문학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20290"
+    },
+    {
+      "source_dept_cd": "20291",
+      "name_raw": "영미어문전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20291"
+    },
+    {
+      "source_dept_cd": "20292",
+      "name_raw": "글로벌커뮤니케이션영어전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20292"
+    },
+    {
+      "source_dept_cd": "20607",
+      "name_raw": "중어중문학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20607"
+    },
+    {
+      "source_dept_cd": "20296",
+      "name_raw": "한국역사학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20296"
+    },
+    {
+      "source_dept_cd": "20010",
+      "name_raw": "사회과학대학",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20010"
+    },
+    {
+      "source_dept_cd": "20011",
+      "name_raw": "사회과학대학 교학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20011"
+    },
+    {
+      "source_dept_cd": "20504",
+      "name_raw": "행정학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20504"
+    },
+    {
+      "source_dept_cd": "20273",
+      "name_raw": "정치외교학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20273"
+    },
+    {
+      "source_dept_cd": "20274",
+      "name_raw": "사회학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20274"
+    },
+    {
+      "source_dept_cd": "20531",
+      "name_raw": "미디어ㆍ광고학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20531"
+    },
+    {
+      "source_dept_cd": "20532",
+      "name_raw": "미디어전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20532"
+    },
+    {
+      "source_dept_cd": "20533",
+      "name_raw": "광고홍보학전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20533"
+    },
+    {
+      "source_dept_cd": "20301",
+      "name_raw": "교육학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20301"
+    },
+    {
+      "source_dept_cd": "20546",
+      "name_raw": "러시아ㆍ유라시아학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20546"
+    },
+    {
+      "source_dept_cd": "20606",
+      "name_raw": "동아시아국제학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20606"
+    },
+    {
+      "source_dept_cd": "20608",
+      "name_raw": "일본학전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20608"
+    },
+    {
+      "source_dept_cd": "20609",
+      "name_raw": "중국학전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20609"
+    },
+    {
+      "source_dept_cd": "20557",
+      "name_raw": "글로벌기후환경융합학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20557"
+    },
+    {
+      "source_dept_cd": "20568",
+      "name_raw": "글로벌공생융합학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20568"
+    },
+    {
+      "source_dept_cd": "20047",
+      "name_raw": "법과대학",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20047"
+    },
+    {
+      "source_dept_cd": "20048",
+      "name_raw": "법과대학 교학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20048"
+    },
+    {
+      "source_dept_cd": "20049",
+      "name_raw": "법학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20049"
+    },
+    {
+      "source_dept_cd": "20050",
+      "name_raw": "공법학전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20050"
+    },
+    {
+      "source_dept_cd": "20051",
+      "name_raw": "사법학전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20051"
+    },
+    {
+      "source_dept_cd": "20435",
+      "name_raw": "기업융합법학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20435"
+    },
+    {
+      "source_dept_cd": "20057",
+      "name_raw": "경상대학",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20057"
+    },
+    {
+      "source_dept_cd": "20058",
+      "name_raw": "경상대학 교학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20058"
+    },
+    {
+      "source_dept_cd": "20376",
+      "name_raw": "경제학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20376"
+    },
+    {
+      "source_dept_cd": "20377",
+      "name_raw": "국제통상학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20377"
+    },
+    {
+      "source_dept_cd": "20628",
+      "name_raw": "공과대학",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20628"
+    },
+    {
+      "source_dept_cd": "20629",
+      "name_raw": "공과대학 교학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20629"
+    },
+    {
+      "source_dept_cd": "20630",
+      "name_raw": "신소재공학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20630"
+    },
+    {
+      "source_dept_cd": "20632",
+      "name_raw": "에너지ㆍ모빌리티재료전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20632"
+    },
+    {
+      "source_dept_cd": "20633",
+      "name_raw": "전자화학재료전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20633"
+    },
+    {
+      "source_dept_cd": "20634",
+      "name_raw": "기계공학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20634"
+    },
+    {
+      "source_dept_cd": "20635",
+      "name_raw": "기계공학전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20635"
+    },
+    {
+      "source_dept_cd": "20636",
+      "name_raw": "건설시스템공학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20636"
+    },
+    {
+      "source_dept_cd": "20637",
+      "name_raw": "건설시스템공학전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20637"
+    },
+    {
+      "source_dept_cd": "20638",
+      "name_raw": "전자공학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20638"
+    },
+    {
+      "source_dept_cd": "20639",
+      "name_raw": "지능형반도체융합전자전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20639"
+    },
+    {
+      "source_dept_cd": "20640",
+      "name_raw": "지능형ICT융합전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20640"
+    },
+    {
+      "source_dept_cd": "20642",
+      "name_raw": "모빌리티전력전자융합전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20642"
+    },
+    {
+      "source_dept_cd": "20643",
+      "name_raw": "양자보안차세대통신학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20643"
+    },
+    {
+      "source_dept_cd": "20644",
+      "name_raw": "공학교육혁신센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20644"
+    },
+    {
+      "source_dept_cd": "20158",
+      "name_raw": "조형대학",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20158"
+    },
+    {
+      "source_dept_cd": "20159",
+      "name_raw": "조형대학 교학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20159"
+    },
+    {
+      "source_dept_cd": "20161",
+      "name_raw": "공업디자인학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20161"
+    },
+    {
+      "source_dept_cd": "20162",
+      "name_raw": "시각디자인학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20162"
+    },
+    {
+      "source_dept_cd": "20166",
+      "name_raw": "금속공예학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20166"
+    },
+    {
+      "source_dept_cd": "20167",
+      "name_raw": "도자공예학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20167"
+    },
+    {
+      "source_dept_cd": "20164",
+      "name_raw": "의상디자인학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20164"
+    },
+    {
+      "source_dept_cd": "20453",
+      "name_raw": "공간디자인학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20453"
+    },
+    {
+      "source_dept_cd": "20371",
+      "name_raw": "영상디자인학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20371"
+    },
+    {
+      "source_dept_cd": "20419",
+      "name_raw": "자동차ㆍ운송디자인학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20419"
+    },
+    {
+      "source_dept_cd": "20540",
+      "name_raw": "AI디자인학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20540"
+    },
+    {
+      "source_dept_cd": "20285",
+      "name_raw": "과학기술대학",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20285"
+    },
+    {
+      "source_dept_cd": "20472",
+      "name_raw": "과학기술대학 교학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20472"
+    },
+    {
+      "source_dept_cd": "20473",
+      "name_raw": "산림환경시스템학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20473"
+    },
+    {
+      "source_dept_cd": "20474",
+      "name_raw": "임산생명공학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20474"
+    },
+    {
+      "source_dept_cd": "20475",
+      "name_raw": "나노전자물리학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20475"
+    },
+    {
+      "source_dept_cd": "20510",
+      "name_raw": "응용화학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20510"
+    },
+    {
+      "source_dept_cd": "20511",
+      "name_raw": "나노소재전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20511"
+    },
+    {
+      "source_dept_cd": "20512",
+      "name_raw": "바이오의약전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20512"
+    },
+    {
+      "source_dept_cd": "20477",
+      "name_raw": "식품영양학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20477"
+    },
+    {
+      "source_dept_cd": "20478",
+      "name_raw": "정보보안암호수학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20478"
+    },
+    {
+      "source_dept_cd": "20612",
+      "name_raw": "융합바이오공학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20612"
+    },
+    {
+      "source_dept_cd": "40069",
+      "name_raw": "학술림관리소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=40069"
+    },
+    {
+      "source_dept_cd": "20223",
+      "name_raw": "예술대학",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20223"
+    },
+    {
+      "source_dept_cd": "20224",
+      "name_raw": "예술대학 교학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20224"
+    },
+    {
+      "source_dept_cd": "20225",
+      "name_raw": "음악학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20225"
+    },
+    {
+      "source_dept_cd": "20226",
+      "name_raw": "성악전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20226"
+    },
+    {
+      "source_dept_cd": "20227",
+      "name_raw": "피아노전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20227"
+    },
+    {
+      "source_dept_cd": "20228",
+      "name_raw": "관현악전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20228"
+    },
+    {
+      "source_dept_cd": "20229",
+      "name_raw": "작곡전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20229"
+    },
+    {
+      "source_dept_cd": "20231",
+      "name_raw": "미술학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20231"
+    },
+    {
+      "source_dept_cd": "20232",
+      "name_raw": "회화전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20232"
+    },
+    {
+      "source_dept_cd": "20233",
+      "name_raw": "입체미술전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20233"
+    },
+    {
+      "source_dept_cd": "20234",
+      "name_raw": "공연예술학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20234"
+    },
+    {
+      "source_dept_cd": "20421",
+      "name_raw": "연극전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20421"
+    },
+    {
+      "source_dept_cd": "20422",
+      "name_raw": "영화전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20422"
+    },
+    {
+      "source_dept_cd": "20236",
+      "name_raw": "무용전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20236"
+    },
+    {
+      "source_dept_cd": "20247",
+      "name_raw": "공연장",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20247"
+    },
+    {
+      "source_dept_cd": "20248",
+      "name_raw": "체육대학",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20248"
+    },
+    {
+      "source_dept_cd": "20249",
+      "name_raw": "체육대학 교학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20249"
+    },
+    {
+      "source_dept_cd": "20513",
+      "name_raw": "스포츠교육학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20513"
+    },
+    {
+      "source_dept_cd": "20514",
+      "name_raw": "스포츠산업레저학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20514"
+    },
+    {
+      "source_dept_cd": "20515",
+      "name_raw": "스포츠건강재활학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20515"
+    },
+    {
+      "source_dept_cd": "20340",
+      "name_raw": "경영대학",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20340"
+    },
+    {
+      "source_dept_cd": "20343",
+      "name_raw": "경영대학 교학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20343"
+    },
+    {
+      "source_dept_cd": "20341",
+      "name_raw": "경영학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20341"
+    },
+    {
+      "source_dept_cd": "20344",
+      "name_raw": "경영학전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20344"
+    },
+    {
+      "source_dept_cd": "20534",
+      "name_raw": "글로벌경영전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20534"
+    },
+    {
+      "source_dept_cd": "20384",
+      "name_raw": "경영정보학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20384"
+    },
+    {
+      "source_dept_cd": "20613",
+      "name_raw": "비즈니스IT전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20613"
+    },
+    {
+      "source_dept_cd": "20541",
+      "name_raw": "AI빅데이터융합경영학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20541"
+    },
+    {
+      "source_dept_cd": "20386",
+      "name_raw": "기업경영학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20386"
+    },
+    {
+      "source_dept_cd": "20387",
+      "name_raw": "기업경영전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20387"
+    },
+    {
+      "source_dept_cd": "20575",
+      "name_raw": "회계세무학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20575"
+    },
+    {
+      "source_dept_cd": "20284",
+      "name_raw": "소프트웨어융합대학",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20284"
+    },
+    {
+      "source_dept_cd": "20469",
+      "name_raw": "소프트웨어융합대학 교학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20469"
+    },
+    {
+      "source_dept_cd": "20470",
+      "name_raw": "소프트웨어학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20470"
+    },
+    {
+      "source_dept_cd": "20471",
+      "name_raw": "소프트웨어전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20471"
+    },
+    {
+      "source_dept_cd": "20542",
+      "name_raw": "인공지능학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20542"
+    },
+    {
+      "source_dept_cd": "20543",
+      "name_raw": "인공지능전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20543"
+    },
+    {
+      "source_dept_cd": "20391",
+      "name_raw": "건축대학",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20391"
+    },
+    {
+      "source_dept_cd": "20392",
+      "name_raw": "건축대학 교학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20392"
+    },
+    {
+      "source_dept_cd": "20393",
+      "name_raw": "건축학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20393"
+    },
+    {
+      "source_dept_cd": "20394",
+      "name_raw": "건축설계전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20394"
+    },
+    {
+      "source_dept_cd": "20614",
+      "name_raw": "건축학전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20614"
+    },
+    {
+      "source_dept_cd": "20615",
+      "name_raw": "자동차모빌리티대학",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20615"
+    },
+    {
+      "source_dept_cd": "20616",
+      "name_raw": "자동차모빌리티대학 교학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20616"
+    },
+    {
+      "source_dept_cd": "20617",
+      "name_raw": "자동차공학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20617"
+    },
+    {
+      "source_dept_cd": "20618",
+      "name_raw": "자동차IT융합학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20618"
+    },
+    {
+      "source_dept_cd": "20619",
+      "name_raw": "미래자동차학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20619"
+    },
+    {
+      "source_dept_cd": "20620",
+      "name_raw": "미래자동차전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20620"
+    },
+    {
+      "source_dept_cd": "20621",
+      "name_raw": "미래모빌리티학과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20621"
+    },
+    {
+      "source_dept_cd": "20622",
+      "name_raw": "자동차모빌리티대학【전공자율선택】",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20622"
+    },
+    {
+      "source_dept_cd": "20581",
+      "name_raw": "미래융합대학",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20581"
+    },
+    {
+      "source_dept_cd": "20582",
+      "name_raw": "미래융합대학 교학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20582"
+    },
+    {
+      "source_dept_cd": "20583",
+      "name_raw": "인문기술융합학부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20583"
+    },
+    {
+      "source_dept_cd": "20584",
+      "name_raw": "자유전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20584"
+    },
+    {
+      "source_dept_cd": "20585",
+      "name_raw": "미래융합전공",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20585"
+    },
+    {
+      "source_dept_cd": "20587",
+      "name_raw": "전공상담센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20587"
+    },
+    {
+      "source_dept_cd": "20576",
+      "name_raw": "KMU International Business School",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20576"
+    },
+    {
+      "source_dept_cd": "20577",
+      "name_raw": "KMU International Business School",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20577"
+    },
+    {
+      "source_dept_cd": "20578",
+      "name_raw": "International Business",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20578"
+    },
+    {
+      "source_dept_cd": "20428",
+      "name_raw": "교양대학",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20428"
+    },
+    {
+      "source_dept_cd": "20429",
+      "name_raw": "교양대학 교학팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20429"
+    },
+    {
+      "source_dept_cd": "20430",
+      "name_raw": "영어교양교과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20430"
+    },
+    {
+      "source_dept_cd": "20434",
+      "name_raw": "국어교양교과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20434"
+    },
+    {
+      "source_dept_cd": "20442",
+      "name_raw": "영어회화교과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20442"
+    },
+    {
+      "source_dept_cd": "20443",
+      "name_raw": "인문영역교과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20443"
+    },
+    {
+      "source_dept_cd": "20444",
+      "name_raw": "소통영역교과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20444"
+    },
+    {
+      "source_dept_cd": "20445",
+      "name_raw": "글로벌영역교과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20445"
+    },
+    {
+      "source_dept_cd": "20446",
+      "name_raw": "창의영역교과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20446"
+    },
+    {
+      "source_dept_cd": "20447",
+      "name_raw": "자유교양교과",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20447"
+    },
+    {
+      "source_dept_cd": "20491",
+      "name_raw": "글쓰기",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20491"
+    },
+    {
+      "source_dept_cd": "20492",
+      "name_raw": "영어읽기",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20492"
+    },
+    {
+      "source_dept_cd": "20493",
+      "name_raw": "영어회화",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20493"
+    },
+    {
+      "source_dept_cd": "20494",
+      "name_raw": "글로벌영어",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20494"
+    },
+    {
+      "source_dept_cd": "20495",
+      "name_raw": "물리영역",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20495"
+    },
+    {
+      "source_dept_cd": "20496",
+      "name_raw": "화학영역",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20496"
+    },
+    {
+      "source_dept_cd": "20497",
+      "name_raw": "수학영역",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20497"
+    },
+    {
+      "source_dept_cd": "20498",
+      "name_raw": "인문영역",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20498"
+    },
+    {
+      "source_dept_cd": "20499",
+      "name_raw": "소통영역",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20499"
+    },
+    {
+      "source_dept_cd": "20500",
+      "name_raw": "글로벌영역",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20500"
+    },
+    {
+      "source_dept_cd": "20501",
+      "name_raw": "창의영역",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20501"
+    },
+    {
+      "source_dept_cd": "20502",
+      "name_raw": "자유교양영역",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20502"
+    },
+    {
+      "source_dept_cd": "20503",
+      "name_raw": "한국어교육영역",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20503"
+    },
+    {
+      "source_dept_cd": "20509",
+      "name_raw": "필로소피아(교양심화전공)",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20509"
+    },
+    {
+      "source_dept_cd": "20536",
+      "name_raw": "K-컬처(교양심화전공)",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20536"
+    },
+    {
+      "source_dept_cd": "20556",
+      "name_raw": "글로벌리더십(교양심화전공)",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20556"
+    },
+    {
+      "source_dept_cd": "20409",
+      "name_raw": "교직과정부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20409"
+    },
+    {
+      "source_dept_cd": "20410",
+      "name_raw": "교직과정부",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=20410"
+    },
+    {
+      "source_dept_cd": "10370",
+      "name_raw": "교육혁신원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10370"
+    },
+    {
+      "source_dept_cd": "10372",
+      "name_raw": "교수학습개발센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10372"
+    },
+    {
+      "source_dept_cd": "10373",
+      "name_raw": "TEAM교육인증센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10373"
+    },
+    {
+      "source_dept_cd": "40083",
+      "name_raw": "명원박물관",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=40083"
+    },
+    {
+      "source_dept_cd": "40086",
+      "name_raw": "국민대학교 미디어센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=40086"
+    },
+    {
+      "source_dept_cd": "40024",
+      "name_raw": "법률상담센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=40024"
+    },
+    {
+      "source_dept_cd": "40053",
+      "name_raw": "공학교육혁신센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=40053"
+    },
+    {
+      "source_dept_cd": "40055",
+      "name_raw": "생활관",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=40055"
+    },
+    {
+      "source_dept_cd": "40057",
+      "name_raw": "국제교육원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=40057"
+    },
+    {
+      "source_dept_cd": "40061",
+      "name_raw": "장애학생지원센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=40061"
+    },
+    {
+      "source_dept_cd": "40070",
+      "name_raw": "인권센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=40070"
+    },
+    {
+      "source_dept_cd": "10090",
+      "name_raw": "총무처",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10090"
+    },
+    {
+      "source_dept_cd": "10092",
+      "name_raw": "총무팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10092"
+    },
+    {
+      "source_dept_cd": "10094",
+      "name_raw": "(운전기사실)",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10094"
+    },
+    {
+      "source_dept_cd": "10095",
+      "name_raw": "(수위실)",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10095"
+    },
+    {
+      "source_dept_cd": "10096",
+      "name_raw": "(환경관리실)",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10096"
+    },
+    {
+      "source_dept_cd": "10125",
+      "name_raw": "재무팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10125"
+    },
+    {
+      "source_dept_cd": "10057",
+      "name_raw": "기획처",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10057"
+    },
+    {
+      "source_dept_cd": "10112",
+      "name_raw": "전략기획팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10112"
+    },
+    {
+      "source_dept_cd": "10351",
+      "name_raw": "예산팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10351"
+    },
+    {
+      "source_dept_cd": "10352",
+      "name_raw": "성과관리팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10352"
+    },
+    {
+      "source_dept_cd": "10075",
+      "name_raw": "관리처",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10075"
+    },
+    {
+      "source_dept_cd": "10164",
+      "name_raw": "시설팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10164"
+    },
+    {
+      "source_dept_cd": "10269",
+      "name_raw": "(기계실)",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10269"
+    },
+    {
+      "source_dept_cd": "10270",
+      "name_raw": "(전기실)",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10270"
+    },
+    {
+      "source_dept_cd": "10167",
+      "name_raw": "(조경실)",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10167"
+    },
+    {
+      "source_dept_cd": "10217",
+      "name_raw": "구매관재팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10217"
+    },
+    {
+      "source_dept_cd": "10180",
+      "name_raw": "안전관리팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10180"
+    },
+    {
+      "source_dept_cd": "10350",
+      "name_raw": "건강센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10350"
+    },
+    {
+      "source_dept_cd": "10150",
+      "name_raw": "정보통신처",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10150"
+    },
+    {
+      "source_dept_cd": "10152",
+      "name_raw": "정보기획팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10152"
+    },
+    {
+      "source_dept_cd": "10155",
+      "name_raw": "(교환실)",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10155"
+    },
+    {
+      "source_dept_cd": "10153",
+      "name_raw": "정보시스템팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10153"
+    },
+    {
+      "source_dept_cd": "10375",
+      "name_raw": "국민연구원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10375"
+    },
+    {
+      "source_dept_cd": "10376",
+      "name_raw": "혁신지원팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10376"
+    },
+    {
+      "source_dept_cd": "10054",
+      "name_raw": "산학협력단",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10054"
+    },
+    {
+      "source_dept_cd": "10278",
+      "name_raw": "산학재무팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10278"
+    },
+    {
+      "source_dept_cd": "10225",
+      "name_raw": "산학지원팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10225"
+    },
+    {
+      "source_dept_cd": "10056",
+      "name_raw": "산학협력팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10056"
+    },
+    {
+      "source_dept_cd": "10226",
+      "name_raw": "연구기획팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10226"
+    },
+    {
+      "source_dept_cd": "10302",
+      "name_raw": "연구지원팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10302"
+    },
+    {
+      "source_dept_cd": "10391",
+      "name_raw": "앵커사업팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10391"
+    },
+    {
+      "source_dept_cd": "10177",
+      "name_raw": "중소기업산학협력센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10177"
+    },
+    {
+      "source_dept_cd": "10294",
+      "name_raw": "공동기기원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10294"
+    },
+    {
+      "source_dept_cd": "10364",
+      "name_raw": "기업가정신창업허브",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10364"
+    },
+    {
+      "source_dept_cd": "10382",
+      "name_raw": "캠퍼스타운사업단",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=10382"
+    },
+    {
+      "source_dept_cd": "60048",
+      "name_raw": "미래인재교육원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=60048"
+    },
+    {
+      "source_dept_cd": "60046",
+      "name_raw": "교육연수원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=60046"
+    },
+    {
+      "source_dept_cd": "40027",
+      "name_raw": "제로원 (01) 디자인센터",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=40027"
+    },
+    {
+      "source_dept_cd": "40001",
+      "name_raw": "성곡도서관",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=40001"
+    },
+    {
+      "source_dept_cd": "36315",
+      "name_raw": "대학원 발전기획팀",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=36315"
+    },
+    {
+      "source_dept_cd": "30001",
+      "name_raw": "일반대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=30001"
+    },
+    {
+      "source_dept_cd": "36373",
+      "name_raw": "자동차모빌리티대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=36373"
+    },
+    {
+      "source_dept_cd": "30073",
+      "name_raw": "테크노디자인 전문대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=30073"
+    },
+    {
+      "source_dept_cd": "36418",
+      "name_raw": "비즈니스 IT 대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=36418"
+    },
+    {
+      "source_dept_cd": "30091",
+      "name_raw": "교육대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=30091"
+    },
+    {
+      "source_dept_cd": "30120",
+      "name_raw": "경영대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=30120"
+    },
+    {
+      "source_dept_cd": "30147",
+      "name_raw": "행정대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=30147"
+    },
+    {
+      "source_dept_cd": "30704",
+      "name_raw": "자동차산업대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=30704"
+    },
+    {
+      "source_dept_cd": "30180",
+      "name_raw": "디자인대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=30180"
+    },
+    {
+      "source_dept_cd": "30201",
+      "name_raw": "정치대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=30201"
+    },
+    {
+      "source_dept_cd": "30207",
+      "name_raw": "스포츠산업대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=30207"
+    },
+    {
+      "source_dept_cd": "30424",
+      "name_raw": "법무대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=30424"
+    },
+    {
+      "source_dept_cd": "30227",
+      "name_raw": "종합예술대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=30227"
+    },
+    {
+      "source_dept_cd": "30701",
+      "name_raw": "글로벌 창업벤처대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=30701"
+    },
+    {
+      "source_dept_cd": "36272",
+      "name_raw": "소프트웨어융합대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=36272"
+    },
+    {
+      "source_dept_cd": "36379",
+      "name_raw": "글로벌평화·통일 대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=36379"
+    },
+    {
+      "source_dept_cd": "36401",
+      "name_raw": "아시아올림픽대학원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=36401"
+    },
+    {
+      "source_dept_cd": "50001",
+      "name_raw": "어문학연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50001"
+    },
+    {
+      "source_dept_cd": "50003",
+      "name_raw": "한국학연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50003"
+    },
+    {
+      "source_dept_cd": "50004",
+      "name_raw": "사회과학연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50004"
+    },
+    {
+      "source_dept_cd": "50006",
+      "name_raw": "법학연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50006"
+    },
+    {
+      "source_dept_cd": "50007",
+      "name_raw": "경제연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50007"
+    },
+    {
+      "source_dept_cd": "50008",
+      "name_raw": "경영연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50008"
+    },
+    {
+      "source_dept_cd": "50009",
+      "name_raw": "정보기술연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50009"
+    },
+    {
+      "source_dept_cd": "50010",
+      "name_raw": "생산기술연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50010"
+    },
+    {
+      "source_dept_cd": "50011",
+      "name_raw": "구조안전연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50011"
+    },
+    {
+      "source_dept_cd": "50012",
+      "name_raw": "M파집적회로연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50012"
+    },
+    {
+      "source_dept_cd": "50016",
+      "name_raw": "환경디자인연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50016"
+    },
+    {
+      "source_dept_cd": "50015",
+      "name_raw": "교육연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50015"
+    },
+    {
+      "source_dept_cd": "50017",
+      "name_raw": "기초과학연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50017"
+    },
+    {
+      "source_dept_cd": "50019",
+      "name_raw": "스포츠과학연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50019"
+    },
+    {
+      "source_dept_cd": "50020",
+      "name_raw": "산림과학연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50020"
+    },
+    {
+      "source_dept_cd": "50029",
+      "name_raw": "국정관리전략연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50029"
+    },
+    {
+      "source_dept_cd": "50024",
+      "name_raw": "정보와 법 연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50024"
+    },
+    {
+      "source_dept_cd": "50025",
+      "name_raw": "종합예술연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50025"
+    },
+    {
+      "source_dept_cd": "50026",
+      "name_raw": "테크노디자인연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50026"
+    },
+    {
+      "source_dept_cd": "50005",
+      "name_raw": "일본학연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50005"
+    },
+    {
+      "source_dept_cd": "50014",
+      "name_raw": "물환경연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50014"
+    },
+    {
+      "source_dept_cd": "50028",
+      "name_raw": "나노과학기술연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50028"
+    },
+    {
+      "source_dept_cd": "50031",
+      "name_raw": "문화교차연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50031"
+    },
+    {
+      "source_dept_cd": "50033",
+      "name_raw": "웰빙환경기술연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50033"
+    },
+    {
+      "source_dept_cd": "50035",
+      "name_raw": "전력전자연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50035"
+    },
+    {
+      "source_dept_cd": "50032",
+      "name_raw": "공개소프트웨어연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50032"
+    },
+    {
+      "source_dept_cd": "50036",
+      "name_raw": "스핀양자뫼스바우어분광연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50036"
+    },
+    {
+      "source_dept_cd": "50038",
+      "name_raw": "유라시아연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50038"
+    },
+    {
+      "source_dept_cd": "50040",
+      "name_raw": "컴퓨터공학연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50040"
+    },
+    {
+      "source_dept_cd": "50041",
+      "name_raw": "금융법연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50041"
+    },
+    {
+      "source_dept_cd": "50044",
+      "name_raw": "동양문화디자인연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50044"
+    },
+    {
+      "source_dept_cd": "50046",
+      "name_raw": "정보보안연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50046"
+    },
+    {
+      "source_dept_cd": "50048",
+      "name_raw": "중국인문사회연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50048"
+    },
+    {
+      "source_dept_cd": "50050",
+      "name_raw": "금융서비스연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50050"
+    },
+    {
+      "source_dept_cd": "50051",
+      "name_raw": "질병예방식품연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50051"
+    },
+    {
+      "source_dept_cd": "50052",
+      "name_raw": "행정문제연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50052"
+    },
+    {
+      "source_dept_cd": "50053",
+      "name_raw": "건축도시연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50053"
+    },
+    {
+      "source_dept_cd": "50055",
+      "name_raw": "스포츠베팅문제연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50055"
+    },
+    {
+      "source_dept_cd": "50056",
+      "name_raw": "공예문화산업연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50056"
+    },
+    {
+      "source_dept_cd": "50057",
+      "name_raw": "자동차서비스(평가)연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50057"
+    },
+    {
+      "source_dept_cd": "50058",
+      "name_raw": "한반도미래연구원",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50058"
+    },
+    {
+      "source_dept_cd": "50060",
+      "name_raw": "골프연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50060"
+    },
+    {
+      "source_dept_cd": "50061",
+      "name_raw": "기계융합 혁신설계 연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50061"
+    },
+    {
+      "source_dept_cd": "50062",
+      "name_raw": "교양교육설계연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50062"
+    },
+    {
+      "source_dept_cd": "50064",
+      "name_raw": "바이오융복합기술연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50064"
+    },
+    {
+      "source_dept_cd": "50065",
+      "name_raw": "융합미디어디자인연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50065"
+    },
+    {
+      "source_dept_cd": "50066",
+      "name_raw": "스포츠윤리연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50066"
+    },
+    {
+      "source_dept_cd": "50068",
+      "name_raw": "항체의약연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50068"
+    },
+    {
+      "source_dept_cd": "50069",
+      "name_raw": "예술융합교육연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50069"
+    },
+    {
+      "source_dept_cd": "50070",
+      "name_raw": "사회문화디자인연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50070"
+    },
+    {
+      "source_dept_cd": "50071",
+      "name_raw": "안보융합기술연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50071"
+    },
+    {
+      "source_dept_cd": "50072",
+      "name_raw": "미래전략소재기술연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50072"
+    },
+    {
+      "source_dept_cd": "50073",
+      "name_raw": "휴머나이징 모빌리티 디자인 연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50073"
+    },
+    {
+      "source_dept_cd": "50074",
+      "name_raw": "지능형 반도체＆디스플레이 연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50074"
+    },
+    {
+      "source_dept_cd": "50075",
+      "name_raw": "인공지능연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50075"
+    },
+    {
+      "source_dept_cd": "50076",
+      "name_raw": "아시아비교역사문화연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50076"
+    },
+    {
+      "source_dept_cd": "50077",
+      "name_raw": "국가전략연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50077"
+    },
+    {
+      "source_dept_cd": "50078",
+      "name_raw": "후마니타스 리더십 연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50078"
+    },
+    {
+      "source_dept_cd": "50079",
+      "name_raw": "국민*쌍둥이연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50079"
+    },
+    {
+      "source_dept_cd": "50080",
+      "name_raw": "AI모빌리티연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50080"
+    },
+    {
+      "source_dept_cd": "50081",
+      "name_raw": "미래모빌리티연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50081"
+    },
+    {
+      "source_dept_cd": "50082",
+      "name_raw": "만주연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50082"
+    },
+    {
+      "source_dept_cd": "50083",
+      "name_raw": "한국어교육학연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50083"
+    },
+    {
+      "source_dept_cd": "50084",
+      "name_raw": "능동형소재설계연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50084"
+    },
+    {
+      "source_dept_cd": "50085",
+      "name_raw": "국방사이버전자전연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50085"
+    },
+    {
+      "source_dept_cd": "50086",
+      "name_raw": "패션테크놀로지연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50086"
+    },
+    {
+      "source_dept_cd": "50087",
+      "name_raw": "난독교육연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50087"
+    },
+    {
+      "source_dept_cd": "50088",
+      "name_raw": "기후변화경제연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50088"
+    },
+    {
+      "source_dept_cd": "50089",
+      "name_raw": "중국조선족연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50089"
+    },
+    {
+      "source_dept_cd": "50090",
+      "name_raw": "한국우주인연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50090"
+    },
+    {
+      "source_dept_cd": "50091",
+      "name_raw": "북극해운물류연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50091"
+    },
+    {
+      "source_dept_cd": "50092",
+      "name_raw": "제약공학연구소",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=50092"
+    },
+    {
+      "source_dept_cd": "80004",
+      "name_raw": "노동조합",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=80004"
+    },
+    {
+      "source_dept_cd": "80005",
+      "name_raw": "생활협동조합",
+      "detail_url": "https://www.kookmin.ac.kr/user/unIntr/unSttu/univOrgn/view.do?deptCd=80005"
+    }
+  ]
+}

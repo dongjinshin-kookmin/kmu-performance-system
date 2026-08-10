@@ -1,6 +1,6 @@
 ==============================================================
 국민대 성과관리통합시스템 — 데이터 정합성 검증 리포트 (v1.2)
-생성: 2026-07-13T00:48:49.750Z
+생성: 2026-08-10T12:10:15.504Z
 ==============================================================
 [PASS] (a) 개인합계=학과집계(교수)
        불일치 그룹 0개
@@ -54,5 +54,101 @@
        대상 104명, 불일치 0건
 [PASS] (s) A2 가점 세부 합=bonus_score(교원 전수)
        대상 600명, 불일치 0건
+[PASS] (t) 단일 쓰기 규율(임시 트랜잭션 0)
+       tx.ts 외 '.transaction(' 발생 0 (스캔 43파일, 주석 제외) · 완화: withWrite 콜백 내 '.run('은 정상 쓰기이므로 '.run'은 미검사(구조상 run 0 불가)
+[PASS] (u) 계산엔진 단일화(중복 수식 0)
+       무마커 인라인 계산계수 재구현 0 · 표시전용(마커) 5건 · 산술없는 계수조회 1건 (드릴다운·가점은 core/scoring 엔진 사용)
+[PASS] (v) F4 등급 비공개 비회귀(행위검사)
+       행위검사(직접 import) 통과 — 교원 eval#1942(COMMITTEE)·직원 eval#2701(COMMITTEE): SELF 세션 등급 전부 null, HR 세션 non-null 대조 OK (facultyEval·staffEval·evalById·workflowQueue·staffWorkflowQueue)
+[PASS] (w) HAVING 최소인원 정합(>= MASK_MIN=5)
+       queries.ts 인원 HAVING 전부 >= MASK_MIN(=5) · 검출 1건 [L128: n>=${MASK_MIN}]
+[PASS] (x) as-of 규율(new Date는 asof.ts 단일지점)
+       new Date( 사용 asof.ts(마커 /* asof-exempt */) 외 0건 (스캔 src/lib·app·src/components)
+[PASS] (y) term_id 왕복검사(정본규칙·FK·그레인)
+       전행 42235 · 왕복 불일치 0건, FK부재 0, 그레인위반(연도행 참조) 0 · [정보] 교원 스필오버 914건
+[PASS] (z) 운영 시간축(as-of OPEN·param_version·2026운영행)
+       OPEN 사이클 1건 (예: FACULTY 2026), param_version 부재참조 0, 2026 FACULTY cycle 1/1, term_window(20252/20261) 2/2
+[PASS] (aa) 감사 user_id 배선(actor.userId/resolveActorUserId)
+       tx.ts insertAudit: audit_log INSERT user_id 첫 컬럼·첫 바인딩='uid'(=actor.userId ?? resolveActorUserId), 리터럴 null 직접바인딩 없음
+[PASS] (ab) 시스템계정 존재(hr_team·president + user_role)
+       계정 [hr_team,president] hr_team=uid701 president=uid702 · 각 user_role 보유
+[PASS] (ac) 세션 스키마·무결성(app_session·고아0·형식)
+       app_session 존재 · 행 1 · 고아(user 0/person 0/role 0) · 형식위반(expires 0/revoked 0)
+[PASS] (ad) guard 레지스트리·actor·도달성
+       guard_key 7종 전부 GUARDS 등록 [guard_evidence_complete, guard_all_assigned, guard_appeal_window, guard_review_window, guard_self_eval_submitted, guard_assigned, guard_not_exempt] · actor_role_code 전부 role 소속 · 4개 wf_key 시작상태서 도달불능 0
+[PASS] (ae) 전이로그 코드화(actor 한글 0)
+       wf_step_log 2104행 · 비코드 actor 0건 · VIEW eval_step_log.actor_role 비코드 0건
+[PASS] (af) 전이 무결성(로그 상태공간·반려근거)
+       wf_step_log 상태 전부 wf_transition 상태공간 내(정의밖 상태 0) · REJECTED 활동 0건 중 근거누락 0 · [완화·정보] seed=축약 milestone 로더(엔진우회)로 엄격 per-edge 부합은 비대상: 정의밖 edge 1309건(축약전이)
+[PASS] (ag) 확정전 집계(gradeDist=공개상태 평가수)
+       gradeDist(2025) 합 509 (S50/A125/B175/C136/D23) == 공개상태 평가수 509
+[PASS] (ah) 평가자 미배정 0(countUnassigned=0)★게이트
+       countUnassigned(20252)=0
+[PASS] (ai) 배정 무결성
+       배정 249건 · 비활성assignee 0 · 자기배정 0 · role_code밖 0 · role_in_flow밖 0 · basis밖 0 · 활성중복 0
+[PASS] (aj) 조직위계 정합(TEAM→OFFICE→HQ66·OFFICE_HEAD·HQ_HEAD)
+       TEAM 부모≠OFFICE 0 · OFFICE 부모≠66 0 · 고아ADMIN 0 · OFFICE 10개 中 OFFICE_HEAD 미보유 0 · HQ_HEAD 1/1
+[PASS] (ak) 직위 정합(GENERAL 매핑·team_lead 근거)
+       GENERAL position_code 불일치 0 · 근거없는 is_team_lead 0 · [완화] is_lead_position=0 인 team_lead 9건은 전원 mgr_role/head역할로 정당화(과장·대리급 보임)
+[PASS] (al) 권한 DB=코드(loadRoles 드리프트 0)
+       loadRoles 부팅검증 통과(scope·perms 캐논 등치) · 드리프트 0 · role 11행(OFFICE_HEAD·HQ_HEAD 포함)
+[PASS] (am) 스코프 골든(canViewStaff 행위검사)
+       처장(uid609@처901)→소속팀원#601 ok=true(기대 true) · 팀장(uid612@팀69)→타처직원#625 ok=false(기대 false) · 총장→직원#601 ok=true·masked=true(기대 masked)
+[PASS] (an) app/** 역할하드코딩 분기(화이트리스트)
+       app/ 의 (session|s).role=== 10건 전부 표시전용 셸(화이트리스트 6파일) — RBAC 접근판정은 can()/canViewStaff() 경유
+[PASS] (ao) 원문↔스테이징 무결성·멱등(MOCK_KCI 재실행 new_n=0)
+       고아 raw_id 0 · harvest_raw 1311 ≥ staging 1311 · MOCK_KCI 재실행 job(fetched 400/new 0/dup 400) 멱등 O
+[PASS] (ap) dedup 오라클(재계산=저장·cluster=MIN·강키 클러스터 size≥2)
+       전행 1311 · 키/종류 불일치 0 · cluster_id 불일치 0 · 강키(size≥2) 클러스터 15개
+[PASS] (aq) 승격 무결성·라우팅(promoted↔PROMOTED·indicator·source FK)
+       promoted/상태 불일치 0 · indicator FK위반 0 · source FK위반 0
+[PASS] (ar) 커버리지·쿼터(enabled·소스별 staging·PARTIAL 재개·라우팅)
+       enabled MOCK 4 · staging 없는 소스 0 · resume_cursor PARTIAL job 1 · 맵밖 (indicator,source) 0
+[PASS] (as) 승격 링크 무결성(PROMOTED↔activity 1:1·claim_status)
+       PROMOTED 3 · 링크NULL 0 · 역링크불일치 0 · claim_status위반 0 · staging_id중복 0 · activity중복 0
+[PASS] (at) phantom credit 0(비PROMOTED 링크·역참조 정합)
+       비PROMOTED 승격링크 0 · staging_id 역참조 비PROMOTED 0
+[PASS] (au) 승격 환산 정합(converted==drilldown, R6 재집계)
+       승격 그룹 3개 · 불일치 0
+[PASS] (av) 중복승격 0(person×dedup_key 유니크·cluster당 ≤1)
+       (person,dedup_key) 중복 0 · cluster당 승격 activity>1 0
+[PASS] (aw) 매칭 프라이버시(AMBIGUOUS 인박스 미노출·HR 큐 노출)
+       AMBIGUOUS #818(배재원) — 개인 claimInbox 미노출 O · HR ambiguousQueue 노출 O
+[PASS] (ax) reg_domain 정합(area↔부문·연구 오분류 0)
+       분포 (NULL):58 EDUCATION:6 RESEARCH:13 SERVICE:4 · R↛RESEARCH 0·E↛EDUCATION 0·S↛SERVICE 0·I01/I02↛RESEARCH 0·치역이탈 0·연구 오분류(EDU/SVC) 0 · [정보] NULL(미분류) 58건 = U2 잠정(reg_domain_mapping_status=PROVISIONAL·is_unresolved=1)
+[PASS] (ay) 증빙 무결성(UNIQUE·target·고아0·보존기한)
+       evidence 5행 · (sha256,table,id) 중복 0 · target_table 이탈 0 · 고아링크 0 · retention<upload 0 · [정보·MOCK] scan_status UNSCANNED:5(실파일 부재)
+[PASS] (az) 감사 불변(트리거 4개 + writable UPDATE/DELETE ABORT)
+       트리거 4/4 · 프로브(BEGIN…ROLLBACK): audit UPDATE차단 O·DELETE차단 O · wf_step_log UPDATE차단 O·DELETE차단 O
+[PASS] (ba) 소급 freeze 행위검사(frozen 교육차단·연구소급통과·비frozen통과)
+       frozen#1: E01(ret0) ABORT O·R01(ret1) 통과 O / 비frozen#2: E01(ret0) 통과 O
+[PASS] (bb) 정정 라운드트립(그래프 완결 + 소급 적용 행위)
+       정적: 시작 FILED·APPLIED도달 O·REJECTED도달 O·도달불능 0·role이탈 0 | 행위: correction#4 status=APPLIED · activity#42236 is_retroactive=1
+[PASS] (bc) area raw 항등식·재환산 등가
+       area 항등식(±0.1) 불일치 0/2400 · convertedScoreOf(basePV)==영속 표본 40건 中 불일치 0
+[PASS] (bd) 시뮬 무쓰기(스냅샷 불변 + 정적 쓰기토큰 0)
+       왕복(simPV=3, G_HSSP 240명) 후 9개 테이블 COUNT/MAX(rowid) 불변 O · simulation.ts 쓰기토큰(주석제외) 0건
+[PASS] (be) 시뮬 base 재현(simPV=basePV==영속)
+       코호트 240명 · composite(±0.5) 불일치 0 · grade_rel 불일치 0 · gate 불일치 0 · changedGroups 0(0기대)·exact true
+[PASS] (bf) param_version 거버넌스·F5
+       ACTIVE 1/1 · PV2(status=ACTIVE·is_default=1·stale=0) · dim_cycle 부재참조 0 · benchmark origin≠CALIBRATED 0 · calibration_run 부재 PV 0 · ACTIVE stale≠0 0
+[PASS] (bg) 저널마스터(규모·매칭·MAX pct·결정성·IF리터럴0)
+       journal_metric 421행·master v1·metric_year 2종 · R01 NORM 5391/5392(100%) · MAX pct 선택 O(automation in construction: resolved=70 MAX=70) · 영향분석 결정성 O(flip 123/affected 96/gate 0) · lib/journal IF리터럴 0
+[PASS] (bh) 시뮬 민감도(track→composite·grade_policy→grade 격리)
+       track_weight(901): area raw 불변 O·composite 변화 O / grade_policy(902): score 불변 O·grade 변화 O
+[PASS] (bm) VISION 2035 계층(4전략·10핵심·40실행)
+       STRATEGY 4/4 · CORE 10/10 · EXEC 40/40 · 원문스냅샷 54/54 · 부모위반 0 · 코드중복 0
+[PASS] (bn) 공식 KPI 18개·2025~2029 목표 90셀
+       공식 KPI 18/18 · 목표 90/90 · 원문스냅샷 KPI 18/18·목표 90/90 · 누락셀 0 · 원문 방향 미기재(INFERRED 표식 위반 0)
+[PASS] (bo) 실행과제 관련부서 원문 157건·40과제 coverage
+       PDF 관련부서 157/157 · 원문 튜플 집합 일치 · 매핑없는 실행과제 0 · target_type/FK 위반 0
+[PASS] (bp) 직급별 기준액 18행·보상 10/80/10×300/100/0
+       직무연구비 원문행 18/18·스냅샷 일치 · 대상명부 원장 O · 기본밴드 O · N=10 분포 1/8/1(1/8/1 기대) · 산출차단 N
+[PASS] (bq) 공식 조직원장(330 raw·수동검수 분리·원문 불변)
+       migration 1/1 · 최신 snapshot 1(IMPORTED) · 선언/원문/고유 deptCd/review 330/330/330/330 · payload SHA 일치 · 원문불변·alias 트리거 4/4 · alias/exclude 범위위반 0 · 다른 snapshot alias 0 · [정보] 미검수 330
+[PASS] (br) DEMO 조직별 차등인원(sidecar·실제투영 0)
+       migration 3/3 · 공식raw계획 330/330 · 후보 PRIMARY 51/REVIEW 32/CONTAINER 50/EXCLUDED 197 · 현재 포함 83·가상 preview 328/600 · legacy 25/25조직·100/100명 · 범위/출처/UID/표시 위반 0/0/0/0 · 실제 dim_person 투영 0 · guard 9/9
+[PASS] (bk) PUBLIC_DEMO 무결성(코드·DB·can 격리)
+       ROLES.seeIndividualRaw=false · EXPORT_SESSION.role=PUBLIC_DEMO · loadRoles 부팅검증 통과 · can(ORG_ALL_READ)=true·can(SEE_RAW)=false·can(EVAL_STAFF)=false · role(scope=ORG_ALL·perms=["ORG_ALL_READ"]) · 캐논 일치
 --------------------------------------------------------------
 결과: 전체 통과 ✅

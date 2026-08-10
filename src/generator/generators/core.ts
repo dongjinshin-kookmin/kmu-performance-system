@@ -23,12 +23,16 @@ export interface CoreResult {
 
 export function generateCore(db: BetterSqlite3.Database, rng: Rng): CoreResult {
   // ── 기간 ──
-  const insPeriod = db.prepare(`INSERT INTO dim_period (period_id,year,half,semester,label) VALUES (?,?,?,?,?)`);
+  // OR IGNORE: 002 선삽입행(20202/2026/20261/20262)·staff.ts 반기 period와 멱등 병존.
+  const insPeriod = db.prepare(`INSERT OR IGNORE INTO dim_period (period_id,year,half,semester,label) VALUES (?,?,?,?,?)`);
   for (const y of YEARS) insPeriod.run(y, y, null, null, String(y));
+  // Stage 1 시간축: 교원 실적 term_id(반기)의 FK 타깃을 activity 생성 前 선삽입(생성기 순서상 staff.ts보다 앞).
+  for (const y of YEARS) { insPeriod.run(y * 10 + 1, y, 1, 1, `${y}-1학기`); insPeriod.run(y * 10 + 2, y, 2, 2, `${y}-2학기`); }
+  insPeriod.run(20202, 2020, 2, 2, "2020-2학기"); // 최초 연도(2021) 1·2월 가을학기 스필오버 타깃
 
   // ── 사이클 ──
   const insCycle = db.prepare(
-    `INSERT INTO dim_cycle (cycle_id,target_type,year,half,param_version_id,score_model,grade_mode,open_at,close_at,status) VALUES (?,?,?,?,?,?,?,?,?,?)`
+    `INSERT OR IGNORE INTO dim_cycle (cycle_id,target_type,year,half,param_version_id,score_model,grade_mode,open_at,close_at,status) VALUES (?,?,?,?,?,?,?,?,?,?)`
   );
   for (const y of YEARS)
     insCycle.run(y, "FACULTY", y, null, PARAM_VERSION_ID, "ABSOLUTE", "BOTH", `${y}-02-01`, `${y + 1}-03-31`, y === 2025 ? "OPEN" : "CLOSED");

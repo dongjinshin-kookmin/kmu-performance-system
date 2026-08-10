@@ -29,7 +29,7 @@ export default async function Dashboard() {
             <p>교원과 직원의 핵심 성과를 한눈에 확인하고, 필요한 업무로 바로 이동하세요.</p>
           </div>
           <div className="dashboard-actions">
-            <span className="view-chip">{s.role === "PRESIDENT" ? "총장·기획처 통합 뷰" : "인사팀 전사 뷰"}</span>
+            <span className="view-chip">{s.role === "PUBLIC_DEMO" ? "공개 데모 · 비식별 집계 뷰" : s.role === "PRESIDENT" ? "총장·기획처 통합 뷰" : "인사팀 전사 뷰"}</span>
             <Link href="/workflow" className="primary-action">평가 업무 확인 <span>→</span></Link>
           </div>
         </header>

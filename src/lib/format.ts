@@ -15,7 +15,21 @@ export const TRACK_LABEL: Record<string, string> = { TR: "연구중점", TB: "�
 export const VERSION_LABEL: Record<string, string> = { V_LEGACY: "구제도(~2019)", V_2019: "2019 신제도", V_2024: "2024 신임(게이트)" };
 export const STATUS_LABEL: Record<string, string> = {
   GOAL_SET: "목표설정", COLLECTING: "실적수집", SELF_CONFIRM: "본인확인", CHAIR_REVIEW: "학과장검토",
+  SECOND_REVIEW: "2차평가",
   COMMITTEE: "평가위원회", CALIBRATED: "캘리브레이션", NOTIFIED: "결과통지", APPEAL: "이의신청", FINALIZED: "확정",
+};
+
+/** 역할 코드 → 한글 라벨(워크플로 로그 actor·전이 행위자 표기). rbac.RoleCode 와 정합. */
+export const ROLE_LABEL: Record<string, string> = {
+  FACULTY: "교원", DEPT_CHAIR: "학과장", EVAL_COMMITTEE: "평가위원", HR_TEAM: "인사팀", PRESIDENT: "총장",
+  STAFF: "직원", TEAM_LEAD: "팀장", DEPT_HEAD: "부서장", OFFICE_HEAD: "처장", HQ_HEAD: "본부장",
+  PUBLIC_DEMO: "공개데모",
+};
+
+/** 반려 사유 코드 → 한글 라벨. workflow.REASON_CODES 와 1:1 정합(값 동기화 필수). */
+export const REASON_LABEL: Record<string, string> = {
+  EVIDENCE_MISSING: "증빙 미비", AUTHOR_COUNT: "저자수 불일치", PERIOD_MISMATCH: "기간 불일치",
+  DUPLICATE: "중복 실적", NOT_ELIGIBLE: "대상 부적격", SOURCE_CONFLICT: "출처 상충", OTHER: "기타",
 };
 
 /** IF 밴드 → 사람이 읽는 라벨 */

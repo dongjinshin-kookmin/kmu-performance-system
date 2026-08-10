@@ -5,21 +5,30 @@
  *                     attributes JSON 계약은 generator/generators/worklog.ts 와 동일하게 맞춰
  *                     staffWorklog(queries.ts) ↔ WorkCalendar 가 그대로 렌더한다.
  *  ② saveEvaluation — 같은 부서 평가자(팀장/부서장)·인사팀이 5영역 raw_score UPSERT +
- *                     코멘트·상태 전이 + eval_step_log 감사추적.
- * 모든 쓰기는 getDb().transaction(fn)() 로 원자적으로 처리한다(better-sqlite3 동기).
+ *                     코멘트 저장 + (선택) A1 상태기계 전이(applyTransitionInTx)로 수렴.
+ *  ③ rejectActivity — 리뷰어가 개별 실적(업무일지)을 사유코드와 함께 반려(claim_status=REJECTED).
+ * 모든 쓰기는 withWrite(BEGIN IMMEDIATE + 감사) 로 원자적으로 처리한다(better-sqlite3 동기).
  */
 import { revalidatePath } from "next/cache";
 import { getDb } from "./db";
+import { withWrite } from "./tx";
 import { getSession } from "./rbac";
-import { canViewStaff } from "./queries";
+import { resolveActorUserId } from "./actor";
+import { asOfISO } from "./asof";
+import { applyTransitionInTx, applyTransition, REASON_CODES } from "./workflow";
+import { canViewStaff, canViewPerson } from "./queries";
+import { can } from "@/server/auth/roles";
+import { claimStaging, promoteStaging } from "./collection";
+import { fileCorrectionInTx, applyCorrectionInTx, type CorrectionInput } from "./correction";
 
 // 정기평가 5영역(일반·기술직 90점 체계) — staff.ts:AREAS_G 와 동일 순서.
 const AREAS = ["WORK", "ATTITUDE", "JOB_COMP", "LEADERSHIP", "DEPT_SVC"] as const;
 // worklog.ts:ROLE_LABEL 과 동일.
 const ROLE_LABEL: Record<string, string> = { DEPT_HEAD: "부서장", TEAM_LEAD: "팀장", SENIOR: "선임(직무대리)" };
-// 상태 전이 → current_step (seed 관례: FINALIZED=9). 프로토타입 3단계 예시.
-const STATUS_STEP: Record<string, number> = { COMMITTEE: 5, NOTIFIED: 7, FINALIZED: 9 };
+// current_step 은 전이표(wf_transition.to_step_no)에서 파생 — STATUS_STEP 하드코딩 제거(A1 상태기계 수렴).
 const PV = 2; // param_version_id (staffData.PV)
+// 평가·반려 리뷰어 역할(EVAL_STAFF 보유). canViewStaff(열람권) 로 대상 스코프 2차 확인.
+const REVIEWER_ROLES = new Set(["TEAM_LEAD", "DEPT_HEAD", "OFFICE_HEAD", "HR_TEAM"]);
 
 // ─────────────────────────── ① 업무기록 작성 ───────────────────────────
 interface WorklogInput {
@@ -109,45 +118,49 @@ export async function createWorklog(personId: number, half: number, form: Worklo
     kpi,
   };
 
-  db.transaction(() => {
-    const aid = ((db.prepare(`SELECT COALESCE(MAX(activity_id),0) m FROM fact_activity`).get() as any).m as number) + 1;
-    db.prepare(
-      `INSERT INTO fact_activity (activity_id,person_id,indicator_id,period_id,activity_type,title,occurred_on,attributes,claim_status,evidence_url,source)
-       VALUES (?,?,?,?, 'SELF_REPORT', ?, ?, ?, 'CLAIMED', NULL, '자기작성 업무일지')`
-    ).run(aid, personId, "N01", half, title, start, JSON.stringify(attrs));
-  })();
+  withWrite(
+    { role: s.role, viewer: s.viewer, userId: s.userId, impersonating: s.impersonating },
+    (db) => {
+      const aid = ((db.prepare(`SELECT COALESCE(MAX(activity_id),0) m FROM fact_activity`).get() as any).m as number) + 1;
+      // term_id = 반기 period_id(직원 worklog 는 반기 귀속), date_basis='SELF_REPORT'(자기신고 anchor).
+      db.prepare(
+        `INSERT INTO fact_activity (activity_id,person_id,indicator_id,period_id,term_id,date_basis,activity_type,title,occurred_on,attributes,claim_status,evidence_url,source)
+         VALUES (?,?,?,?,?,'SELF_REPORT', 'SELF_REPORT', ?, ?, ?, 'CLAIMED', NULL, '자기작성 업무일지')`
+      ).run(aid, personId, "N01", half, half, title, start, JSON.stringify(attrs));
+      return aid;
+    },
+    (aid) => ({ action: "CREATE_WORKLOG", targetTable: "fact_activity", targetId: aid }),
+  );
 
   revalidatePath(`/staff/${personId}`);
   return { ok: true as const };
 }
 
-// ─────────────────────────── ② 평가 입력·저장 ───────────────────────────
+// ─────────────────────────── ② 평가 입력·저장 (A1 상태기계 수렴) ───────────────────────────
 interface EvalPayload {
   personId: number;
   areas: Record<string, number>; // { WORK:.., ATTITUDE:.., JOB_COMP:.., LEADERSHIP:.., DEPT_SVC:.. }
   comment: string;
-  status: string;                // COMMITTEE | NOTIFIED | FINALIZED
+  /** 전이 액션(FIRST_EVAL·SECOND_EVAL·RETURN·NOTIFY·FINALIZE 등). 미지정=점수·코멘트만 저장(전이 없음). */
+  action?: string;
+  /** 동일 action 이 복수 to_status 로 분기할 때 명시(STAFF_EVAL 은 불필요하나 전방호환). */
+  toStatus?: string;
+  /** 반려(RETURN) 사유 코드(requires_reason_code 전이). */
+  reasonCode?: string;
 }
 
 export async function saveEvaluation(evalId: number, payload: EvalPayload) {
   const s = await getSession();
-  // 권한: 팀장/부서장/인사팀 + 대상 열람권한(canViewStaff) 재확인.
-  if (s.role !== "TEAM_LEAD" && s.role !== "DEPT_HEAD" && s.role !== "HR_TEAM")
-    throw new Error("평가 입력 권한이 없습니다.");
+  // 권한: 리뷰어 역할(팀장/부서장/처장/인사팀) + 대상 열람권한(canViewStaff) 재확인.
+  if (!REVIEWER_ROLES.has(s.role)) throw new Error("평가 입력 권한이 없습니다.");
   const perm = canViewStaff(s, payload.personId);
   if (!perm.ok) throw new Error(perm.reason ?? "해당 직원을 평가할 권한이 없습니다.");
 
   const db = getDb();
-  const status = STATUS_STEP[payload.status] != null ? payload.status : "COMMITTEE";
-  const step = STATUS_STEP[status] ?? 5;
   const comment = (payload.comment ?? "").trim();
 
   const evRow = db.prepare(`SELECT status FROM fact_evaluation WHERE eval_id=?`).get(evalId) as any;
   if (!evRow) throw new Error("평가 건을 찾을 수 없습니다.");
-  const fromStatus = evRow.status as string;
-
-  const actorRole = s.role === "DEPT_HEAD" ? "부서장" : s.role === "TEAM_LEAD" ? "팀장" : "인사팀";
-  const action = status === "FINALIZED" ? "FINALIZE" : status === "NOTIFIED" ? "NOTIFY" : "REVIEW";
 
   const areaMaxOf = (area: string): number => {
     const r = db.prepare(
@@ -156,31 +169,217 @@ export async function saveEvaluation(evalId: number, payload: EvalPayload) {
     return (r?.v as number) ?? 15;
   };
 
-  db.transaction(() => {
-    for (const area of AREAS) {
-      const raw0 = Number(payload.areas?.[area]);
-      if (!Number.isFinite(raw0)) continue;
-      const existing = db.prepare(`SELECT benchmark, weight FROM fact_evaluation_area WHERE eval_id=? AND area=?`).get(evalId, area) as any;
-      // benchmark·weight 재사용(=영역 만점). std_score·weighted_score 는 staff.ts:150,189 와 동일 방식 재계산.
-      const benchmark = (existing?.benchmark as number) ?? areaMaxOf(area);
-      const weight = (existing?.weight as number) ?? benchmark;
-      const raw = Math.max(0, Math.min(benchmark, +raw0.toFixed(1)));
-      const std = +((raw / benchmark) * 100).toFixed(1);
-      const weighted = +(std * (weight / 90)).toFixed(1);
-      if (existing) {
-        db.prepare(`UPDATE fact_evaluation_area SET raw_score=?, std_score=?, weighted_score=? WHERE eval_id=? AND area=?`)
-          .run(raw, std, weighted, evalId, area);
-      } else {
-        db.prepare(`INSERT INTO fact_evaluation_area (eval_id,area,raw_score,benchmark,std_score,weight,weighted_score) VALUES (?,?,?,?,?,?,?)`)
-          .run(evalId, area, raw, benchmark, std, weight, weighted);
+  const result = withWrite(
+    { role: s.role, viewer: s.viewer, userId: s.userId, impersonating: s.impersonating },
+    (db) => {
+      // 5영역 raw_score UPSERT (기존 유지). std·weighted 는 staff.ts 와 동일 방식 재계산.
+      for (const area of AREAS) {
+        const raw0 = Number(payload.areas?.[area]);
+        if (!Number.isFinite(raw0)) continue;
+        const existing = db.prepare(`SELECT benchmark, weight FROM fact_evaluation_area WHERE eval_id=? AND area=?`).get(evalId, area) as any;
+        const benchmark = (existing?.benchmark as number) ?? areaMaxOf(area);
+        const weight = (existing?.weight as number) ?? benchmark;
+        const raw = Math.max(0, Math.min(benchmark, +raw0.toFixed(1)));
+        const std = +((raw / benchmark) * 100).toFixed(1);
+        const weighted = +(std * (weight / 90)).toFixed(1);
+        if (existing) {
+          db.prepare(`UPDATE fact_evaluation_area SET raw_score=?, std_score=?, weighted_score=? WHERE eval_id=? AND area=?`)
+            .run(raw, std, weighted, evalId, area);
+        } else {
+          db.prepare(`INSERT INTO fact_evaluation_area (eval_id,area,raw_score,benchmark,std_score,weight,weighted_score) VALUES (?,?,?,?,?,?,?)`)
+            .run(evalId, area, raw, benchmark, std, weight, weighted);
+        }
       }
-    }
-    db.prepare(`UPDATE fact_evaluation SET chair_comment=?, status=?, current_step=? WHERE eval_id=?`).run(comment, status, step, evalId);
-    const nextStep = ((db.prepare(`SELECT COALESCE(MAX(step_no),0)+1 n FROM eval_step_log WHERE eval_id=?`).get(evalId) as any).n as number);
-    db.prepare(`INSERT INTO eval_step_log (eval_id,step_no,from_status,to_status,actor_role,action,comment) VALUES (?,?,?,?,?,?,?)`)
-      .run(evalId, nextStep, fromStatus, status, actorRole, action, comment || `${actorRole} 평가 입력`);
-  })();
+      // 평가자 코멘트 저장(상태 변경과 독립 — 점수 초안 저장 시에도 반영).
+      db.prepare(`UPDATE fact_evaluation SET chair_comment=? WHERE eval_id=?`).run(comment, evalId);
+      // 상태 전이(선택) — A1 상태기계 단일 진입점으로 수렴. 파손된 eval_step_log INSERT 제거.
+      // status/current_step 갱신·wf_step_log 기록·가드는 applyTransitionInTx 가 담당.
+      if (payload.action) {
+        return applyTransitionInTx(db, s, {
+          entityKind: "EVALUATION",
+          entityId: evalId,
+          action: payload.action,
+          toStatus: payload.toStatus,
+          comment,
+          reasonCode: payload.reasonCode,
+        });
+      }
+      return null;
+    },
+    { action: "SAVE_EVAL", targetTable: "fact_evaluation", targetId: evalId, detail: { action: payload.action ?? null } },
+  );
 
   revalidatePath(`/staff/${payload.personId}`);
+  return { ok: true as const, transition: result };
+}
+
+// ─────────────────────────── ③ 실적(업무일지) 반려 ───────────────────────────
+export async function rejectActivity(activityId: number, reasonCode: string, comment: string) {
+  const s = await getSession();
+  // 권한: 리뷰어 역할 + 대상 열람권(canViewStaff).
+  if (!REVIEWER_ROLES.has(s.role)) throw new Error("실적 반려 권한이 없습니다.");
+  if (!(REASON_CODES as readonly string[]).includes(reasonCode)) throw new Error("유효한 반려 사유 코드가 아닙니다.");
+
+  const db = getDb();
+  const act = db.prepare(`SELECT person_id FROM fact_activity WHERE activity_id=?`).get(activityId) as any;
+  if (!act) throw new Error("실적을 찾을 수 없습니다.");
+  const perm = canViewStaff(s, act.person_id);
+  if (!perm.ok) throw new Error(perm.reason ?? "해당 실적을 반려할 권한이 없습니다.");
+
+  const uid = s.userId ?? resolveActorUserId(db, { role: s.role, viewer: s.viewer, userId: s.userId });
+  const cm = (comment ?? "").trim();
+
+  withWrite(
+    { role: s.role, viewer: s.viewer, userId: s.userId, impersonating: s.impersonating },
+    (db) => {
+      db.prepare(
+        `UPDATE fact_activity SET claim_status='REJECTED', reject_reason_code=?, reject_comment=?, rejected_by=?, rejected_at=? WHERE activity_id=?`
+      ).run(reasonCode, cm || null, uid, asOfISO(), activityId);
+    },
+    { action: "REJECT_ACTIVITY", targetTable: "fact_activity", targetId: activityId, detail: { reasonCode } },
+  );
+
+  revalidatePath(`/staff/${act.person_id}`);
   return { ok: true as const };
+}
+
+// ─────────────────────────── ④ 워크플로 전이(교원·직원 공통) ───────────────────────────
+// 워크플로 상세(app/workflow/[id])의 전이 버튼에서 호출. 전이 legality·가드·행위자 매칭은
+// applyTransition(=applyTransitionInTx + withWrite 감사 STATUS_CHANGE) 가 단일 강제.
+export async function applyEvalTransition(
+  evalId: number,
+  action: string,
+  opts?: { toStatus?: string; comment?: string; reasonCode?: string },
+) {
+  const s = await getSession();
+  const db = getDb();
+  const ev = db.prepare(`SELECT person_id, cycle_id FROM fact_evaluation WHERE eval_id=?`).get(evalId) as any;
+  if (!ev) throw new Error("평가 건을 찾을 수 없습니다.");
+  // 열람권(canViewPerson: DEPT 서브트리·ASSIGNED 배정)으로 대상 접근 인가. 전이 역할 매칭은 상태기계가 강제.
+  const perm = canViewPerson(s, ev.person_id);
+  if (!perm.ok) throw new Error(perm.reason ?? "해당 평가 건 접근 권한이 없습니다.");
+
+  const r = applyTransition(s, {
+    entityKind: "EVALUATION",
+    entityId: evalId,
+    action,
+    toStatus: opts?.toStatus,
+    comment: opts?.comment,
+    reasonCode: opts?.reasonCode,
+  });
+
+  revalidatePath(`/workflow/${evalId}`);
+  revalidatePath(ev.cycle_id > 20000 ? `/staff/${ev.person_id}` : `/faculty/${ev.person_id}`);
+  return { ok: true as const, transition: r };
+}
+
+// ─────────────────────────── ⑤ 수집(collection) claim·승격·반려 ───────────────────────────
+// getSession + can()/본인 게이트. 실제 상태전이·감사·frozen 가드·R6 재집계는 collection.ts 가 단일 강제.
+
+/** MATCHED 스테이징을 본인/HR 이 자기 실적으로 확정(CLAIMED). */
+export async function claimActivity(stagingId: number) {
+  const s = await getSession();
+  const r = claimStaging(s, stagingId); // 권한(본인 OR ORG_ALL_READ) + withWrite(감사) 는 collection 이 강제
+  revalidatePath(`/faculty/${r.personId}`);
+  return { ok: true as const, personId: r.personId };
+}
+
+/** CLAIMED(사람)/MATCHED+autoPromotable(무인) 을 fact_activity + 상세 + 지표환산으로 승격. */
+export async function promoteActivity(stagingId: number) {
+  const s = await getSession();
+  if (!can(s, "ORG_ALL_READ") && !can(s, "MANAGE_ASSIGNMENT")) throw new Error("승격 권한이 없습니다.");
+  const r = promoteStaging(s, stagingId); // frozen 가드·중복승격 하드차단·R6 재집계는 collection 이 강제
+  revalidatePath(`/faculty/${r.personId}`);
+  return { ok: true as const, activityId: r.activityId, mode: r.mode };
+}
+
+/**
+ * 승격된 실적(claim) 반려 — claim_status=REJECTED. DUPLICATE 사유면 같은 withWrite 에서
+ * match_exclusion(DEDUP_KEY) 을 기억해 재수집 시 재부상을 차단한다(rejectActivity 확장).
+ */
+export async function rejectClaim(activityId: number, reasonCode: string, comment: string) {
+  const s = await getSession();
+  const db = getDb();
+  const act = db.prepare(`SELECT person_id, dedup_key FROM fact_activity WHERE activity_id=?`).get(activityId) as any;
+  if (!act) throw new Error("실적을 찾을 수 없습니다.");
+  // 권한: 리뷰어 역할 + 대상 접근권(canViewPerson: DEPT 서브트리·ASSIGNED) 또는 전사(ORG_ALL_READ).
+  const allowed = (REVIEWER_ROLES.has(s.role) && canViewPerson(s, act.person_id).ok) || can(s, "ORG_ALL_READ");
+  if (!allowed) throw new Error("실적 반려 권한이 없습니다.");
+  if (!(REASON_CODES as readonly string[]).includes(reasonCode)) throw new Error("유효한 반려 사유 코드가 아닙니다.");
+
+  const uid = s.userId ?? resolveActorUserId(db, { role: s.role, viewer: s.viewer, userId: s.userId });
+  const cm = (comment ?? "").trim();
+  withWrite(
+    { role: s.role, viewer: s.viewer, userId: s.userId, impersonating: s.impersonating },
+    (db) => {
+      db.prepare(
+        `UPDATE fact_activity SET claim_status='REJECTED', reject_reason_code=?, reject_comment=?, rejected_by=?, rejected_at=? WHERE activity_id=?`
+      ).run(reasonCode, cm || null, uid, asOfISO(), activityId);
+      if (reasonCode === "DUPLICATE" && act.dedup_key)
+        db.prepare(
+          `INSERT OR IGNORE INTO match_exclusion (person_id, scope_kind, scope_value, reason_code, excluded_by) VALUES (?, 'DEDUP_KEY', ?, 'DUPLICATE', ?)`
+        ).run(act.person_id, act.dedup_key, uid);
+    },
+    { action: "REJECT_CLAIM", targetTable: "fact_activity", targetId: activityId, detail: { reasonCode } },
+  );
+
+  revalidatePath(`/faculty/${act.person_id}`);
+  return { ok: true as const };
+}
+
+// ─────────────────────────── ⑥ 정정요청(correction) 파일링·심의·적용 (A1 소급) ───────────────────────────
+// 권한(본인/HR·심의역할)은 여기서, 상태전이 legality·가드·frozen 소급정책은 correction.ts/workflow.ts 가 단일 강제.
+
+/** 정정요청 파일링(FILED) — 본인(viewer==subject) 또는 HR(ORG_ALL_READ). */
+export async function fileCorrection(input: CorrectionInput) {
+  const s = await getSession();
+  const isSelf = s.viewer != null && s.viewer === input.subjectPersonId;
+  if (!isSelf && !can(s, "ORG_ALL_READ")) throw new Error("정정요청 권한이 없습니다.");
+
+  const r = withWrite(
+    { role: s.role, viewer: s.viewer, userId: s.userId, impersonating: s.impersonating },
+    (db) => fileCorrectionInTx(db, s, input),
+    (res) => ({ action: "FILE_CORRECTION", targetTable: "fact_correction_request", targetId: res.correctionId, detail: { personId: res.personId, kind: input.requestKind } }),
+  );
+
+  revalidatePath(`/staff/${input.subjectPersonId}`);
+  revalidatePath(`/faculty/${input.subjectPersonId}`);
+  return { ok: true as const, correctionId: r.correctionId };
+}
+
+/** 정정요청 심의 전이(REVIEW/ACCEPT/REJECT) — HR_TEAM 또는 DEPT_CHAIR. 전이 legality·requires 는 상태기계가 강제. */
+export async function decideCorrection(
+  correctionId: number,
+  action: string,
+  opts?: { comment?: string; reasonCode?: string },
+) {
+  const s = await getSession();
+  if (s.role !== "HR_TEAM" && s.role !== "DEPT_CHAIR") throw new Error("정정요청 심의 권한이 없습니다.");
+
+  const r = applyTransition(s, {
+    entityKind: "CORRECTION",
+    entityId: correctionId,
+    action,
+    comment: opts?.comment,
+    reasonCode: opts?.reasonCode,
+  });
+
+  revalidatePath(`/workflow/correction/${correctionId}`);
+  return { ok: true as const, transition: r };
+}
+
+/** ACCEPTED 정정요청을 fact 에 반영(ADD/EDIT/REMOVE/FIELD_FIX) + ACCEPTED→APPLIED — HR(ORG_ALL_READ). */
+export async function applyCorrection(correctionId: number) {
+  const s = await getSession();
+  if (!can(s, "ORG_ALL_READ")) throw new Error("정정 적용 권한이 없습니다.");
+
+  const r = withWrite(
+    { role: s.role, viewer: s.viewer, userId: s.userId, impersonating: s.impersonating },
+    (db) => applyCorrectionInTx(db, s, correctionId),
+    (res) => ({ action: "APPLY_CORRECTION", targetTable: "fact_correction_request", targetId: correctionId, detail: { personId: res.personId, appliedActivityId: res.appliedActivityId, mode: res.mode } }),
+  );
+
+  revalidatePath(`/staff/${r.personId}`);
+  revalidatePath(`/faculty/${r.personId}`);
+  return { ok: true as const, appliedActivityId: r.appliedActivityId, mode: r.mode };
 }

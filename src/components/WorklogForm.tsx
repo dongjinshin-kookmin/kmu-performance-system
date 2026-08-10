@@ -19,18 +19,17 @@ const field: React.CSSProperties = {
   background: "var(--surface-2)", color: "var(--text)", fontSize: "0.86rem",
 };
 
-const today = () => new Date().toISOString().slice(0, 10);
-
-export function WorklogForm({ personId, half, kpis, deptCategories, members }: {
-  personId: number; half: number; kpis: WorklogFormKpi[]; deptCategories: string[]; members: WorklogFormMember[];
+// 날짜 기본값은 서버 as-of(asOfISO)를 prop으로 주입 — 클라이언트 벽시계(new Date) 미사용(as-of 규율).
+export function WorklogForm({ personId, half, kpis, deptCategories, members, defaultDate }: {
+  personId: number; half: number; kpis: WorklogFormKpi[]; deptCategories: string[]; members: WorklogFormMember[]; defaultDate: string;
 }) {
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState(deptCategories[0] ?? COMMON_CATEGORIES[0]);
-  const [startDate, setStartDate] = useState(today());
-  const [endDate, setEndDate] = useState(today());
+  const [startDate, setStartDate] = useState(defaultDate);
+  const [endDate, setEndDate] = useState(defaultDate);
   const [summary, setSummary] = useState("");
   const [evidenceType, setEvidenceType] = useState(EVIDENCE_TYPES[0]);
   const [evidenceDoc, setEvidenceDoc] = useState("");
@@ -44,7 +43,7 @@ export function WorklogForm({ personId, half, kpis, deptCategories, members }: {
 
   function reset() {
     setTitle(""); setSummary(""); setEvidenceDoc(""); setKpiCode(""); setMboGoal("");
-    setCollab(new Set()); setStartDate(today()); setEndDate(today());
+    setCollab(new Set()); setStartDate(defaultDate); setEndDate(defaultDate);
   }
 
   function submit(e: React.FormEvent) {

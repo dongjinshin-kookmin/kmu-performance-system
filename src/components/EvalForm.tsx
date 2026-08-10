@@ -1,8 +1,13 @@
 "use client";
 import { useState, useTransition } from "react";
 import { saveEvaluation } from "@/lib/actions";
+import { REASON_LABEL } from "@/lib/format";
 
 export interface EvalArea { area: string; raw: number; max: number; }
+// 서버(availableTransitions)가 내려주는 유효 전이 shape(직렬화 가능). 런타임 import 회피 위해 로컬 선언.
+export interface EvalTransition {
+  action: string; toStatus: string; label: string; isReturn: boolean; requiresReason: boolean; requiresComment: boolean;
+}
 
 // 정기평가 5영역 라벨(일반·기술직 90점 체계).
 const AREA_LABEL: Record<string, string> = {
@@ -11,11 +16,9 @@ const AREA_LABEL: Record<string, string> = {
 const AREA_COLOR: Record<string, string> = {
   WORK: "var(--area-R)", ATTITUDE: "var(--area-E)", JOB_COMP: "var(--area-S)", LEADERSHIP: "var(--area-I)", DEPT_SVC: "var(--grade-S)",
 };
-const STATUS_OPTIONS: { value: string; label: string }[] = [
-  { value: "COMMITTEE", label: "심의(COMMITTEE)" },
-  { value: "NOTIFIED", label: "통보(NOTIFIED)" },
-  { value: "FINALIZED", label: "확정(FINALIZED)" },
-];
+const REASON_CODES = Object.keys(REASON_LABEL);
+const NONE = ""; // 전이 없음(점수·코멘트만 저장)
+const tkey = (t: EvalTransition) => `${t.action}|${t.toStatus}`;
 
 const label: React.CSSProperties = { display: "block", fontSize: "0.72rem", color: "var(--muted)", fontWeight: 700, letterSpacing: "0.02em", marginBottom: 6 };
 const field: React.CSSProperties = {
@@ -23,8 +26,8 @@ const field: React.CSSProperties = {
   background: "var(--surface-2)", color: "var(--text)", fontSize: "0.86rem",
 };
 
-export function EvalForm({ evalId, personId, areas, comment: initComment, status: initStatus }: {
-  evalId: number; personId: number; areas: EvalArea[]; comment: string; status: string;
+export function EvalForm({ evalId, personId, areas, comment: initComment, transitions }: {
+  evalId: number; personId: number; areas: EvalArea[]; comment: string; transitions: EvalTransition[];
 }) {
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -32,13 +35,19 @@ export function EvalForm({ evalId, personId, areas, comment: initComment, status
     () => Object.fromEntries(areas.map((a) => [a.area, String(a.raw ?? 0)]))
   );
   const [comment, setComment] = useState(initComment ?? "");
-  const [status, setStatus] = useState(STATUS_OPTIONS.some((o) => o.value === initStatus) ? initStatus : "COMMITTEE");
+  const [sel, setSel] = useState<string>(NONE);
+  const [reason, setReason] = useState<string>(REASON_CODES[0] ?? "OTHER");
 
+  const selected = transitions.find((t) => tkey(t) === sel) ?? null;
   const setScore = (area: string, v: string) => setScores((p) => ({ ...p, [area]: v }));
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setMsg(null);
+    // 클라이언트 선검증(서버 applyTransitionInTx 가 최종 강제).
+    if (selected?.requiresComment && !comment.trim()) { setMsg({ ok: false, text: "이 전이에는 사유(코멘트)가 필요합니다." }); return; }
+    if (selected?.requiresReason && !reason) { setMsg({ ok: false, text: "반려 사유 코드를 선택하세요." }); return; }
+
     const areaScores: Record<string, number> = {};
     for (const a of areas) {
       const n = Number(scores[a.area]);
@@ -46,8 +55,15 @@ export function EvalForm({ evalId, personId, areas, comment: initComment, status
     }
     start(async () => {
       try {
-        await saveEvaluation(evalId, { personId, areas: areaScores, comment: comment.trim(), status });
-        setMsg({ ok: true, text: "평가가 저장되었습니다. 새로고침하면 영역 점수·상태가 반영됩니다." });
+        await saveEvaluation(evalId, {
+          personId,
+          areas: areaScores,
+          comment: comment.trim(),
+          action: selected?.action,
+          toStatus: selected?.toStatus,
+          reasonCode: selected?.requiresReason ? reason : undefined,
+        });
+        setMsg({ ok: true, text: selected ? `저장 완료 · '${selected.label}' 전이 반영(새로고침 시 상태 갱신).` : "점수·코멘트가 저장되었습니다." });
       } catch (err) {
         setMsg({ ok: false, text: err instanceof Error ? err.message : "저장 중 오류가 발생했습니다." });
       }
@@ -87,22 +103,33 @@ export function EvalForm({ evalId, personId, areas, comment: initComment, status
       </div>
 
       <div style={{ marginTop: 16 }}>
-        <label style={label}>평가 코멘트</label>
+        <label style={label}>평가 코멘트{selected?.requiresComment ? " (필수)" : ""}</label>
         <textarea style={{ ...field, minHeight: 74, resize: "vertical" }} value={comment} onChange={(e) => setComment(e.target.value)}
           placeholder="근거(수행 업무·증빙)에 기반한 평가 의견" />
       </div>
 
       <div style={{ display: "flex", alignItems: "flex-end", gap: 12, marginTop: 16, flexWrap: "wrap" }}>
-        <div style={{ minWidth: 200 }}>
-          <label style={label}>상태 전이</label>
-          <select style={field} value={status} onChange={(e) => setStatus(e.target.value)}>
-            {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        <div style={{ minWidth: 210 }}>
+          <label style={label}>워크플로 액션</label>
+          <select style={field} value={sel} onChange={(e) => setSel(e.target.value)}>
+            <option value={NONE}>점수·코멘트만 저장 (전이 없음)</option>
+            {transitions.map((t) => (
+              <option key={tkey(t)} value={tkey(t)}>{t.label}{t.isReturn ? " (반려)" : ""}</option>
+            ))}
           </select>
         </div>
+        {selected?.requiresReason && (
+          <div style={{ minWidth: 170 }}>
+            <label style={label}>반려 사유</label>
+            <select style={field} value={reason} onChange={(e) => setReason(e.target.value)}>
+              {REASON_CODES.map((c) => <option key={c} value={c}>{REASON_LABEL[c]}</option>)}
+            </select>
+          </div>
+        )}
         <button type="submit" disabled={pending}
           style={{ padding: "0.55rem 1.4rem", borderRadius: 999, cursor: pending ? "default" : "pointer", fontSize: "0.85rem", fontWeight: 700,
-            border: "1px solid var(--area-I)", background: pending ? "var(--surface-2)" : "var(--area-I)", color: pending ? "var(--muted)" : "#fff" }}>
-          {pending ? "저장 중…" : "평가 저장"}
+            border: `1px solid ${selected?.isReturn ? "var(--bad)" : "var(--area-I)"}`, background: pending ? "var(--surface-2)" : selected?.isReturn ? "var(--bad)" : "var(--area-I)", color: pending ? "var(--muted)" : "#fff" }}>
+          {pending ? "저장 중…" : selected ? `저장 · ${selected.label}` : "점수 저장"}
         </button>
         {msg && (
           <span style={{ fontSize: "0.78rem", fontWeight: 600, color: msg.ok ? "var(--ok)" : "var(--bad)", alignSelf: "center" }}>
@@ -110,6 +137,11 @@ export function EvalForm({ evalId, personId, areas, comment: initComment, status
           </span>
         )}
       </div>
+      {transitions.length === 0 && (
+        <p style={{ fontSize: "0.72rem", color: "var(--muted)", marginTop: 10 }}>
+          현재 상태·역할에서 수행 가능한 워크플로 전이가 없습니다. 점수·코멘트 저장만 가능합니다.
+        </p>
+      )}
     </form>
   );
 }

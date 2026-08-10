@@ -8,24 +8,29 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-mono/600.css";
 import "./globals.css";
+import { cookies } from "next/headers";
 import { ThemeProvider } from "@/components/theme";
 import { AppShell } from "@/components/AppShell";
-import { getSession, ROLES, RoleCode } from "@/lib/rbac";
-import { roleOptions, staffRoleOptions, getViewer } from "@/lib/queries";
+import { getSession, ROLES, RoleCode, IMPERSONATORS } from "@/lib/rbac";
+import { IS_EXPORT } from "@/lib/runtime";
+import { staffRoleOptions, getViewer } from "@/lib/queries";
+import { isLegacyRoleCookieEnabled } from "@/server/auth/dev-access";
 
 export const metadata: Metadata = {
-  title: "국민대 성과관리통합시스템",
-  description: "교수·직원 성과 지표·평가 대시보드 (Phase 3)",
+  title: "국민대학교 직원 성과관리시스템",
+  description: "국민대학교 직원 성과평가·발전계획 KPI·성과보상 통합 관리 시스템",
 };
 
 const ICON: Record<RoleCode, string> = {
   PRESIDENT: "🏛️", HR_TEAM: "👥", FACULTY: "🎓", DEPT_CHAIR: "🏫", EVAL_COMMITTEE: "⚖️",
-  STAFF: "🧑‍💼", TEAM_LEAD: "📋", DEPT_HEAD: "🗂️",
+  STAFF: "🧑‍💼", TEAM_LEAD: "📋", DEPT_HEAD: "🗂️", OFFICE_HEAD: "🏢", HQ_HEAD: "🏛️",
+  PUBLIC_DEMO: "🌐",
 };
 const KIND_COLOR: Record<RoleCode, string> = {
   FACULTY: "var(--area-R)", DEPT_CHAIR: "var(--area-R)", EVAL_COMMITTEE: "var(--area-R)",
   STAFF: "var(--area-I)", TEAM_LEAD: "var(--area-I)", DEPT_HEAD: "var(--area-I)",
-  HR_TEAM: "var(--accent)", PRESIDENT: "var(--accent)",
+  OFFICE_HEAD: "var(--area-I)", HQ_HEAD: "var(--accent)",
+  HR_TEAM: "var(--accent)", PRESIDENT: "var(--accent)", PUBLIC_DEMO: "var(--accent)",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -34,8 +39,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // HTML 소스로 누출되지 않도록 인물 옵션 목록을 비운다. 총장은 개인 선택 드롭다운 자체가 없고,
   // 역할 버튼 전환은 이 배열과 무관하게 동작하므로 역할 전환 데모 기능은 그대로 유지된다.
   const masked = !ROLES[s.role].seeIndividualRaw;
-  const { faculty, chairs } = masked ? { faculty: [], chairs: [] } : roleOptions();
   const { staff, leads, heads } = masked ? { staff: [], leads: [], heads: [] } : staffRoleOptions();
+  // 직원 전용 제품 셸에는 교수 인물 목록을 직렬화하지 않는다. 기존 교수 데이터·라우트는 보존한다.
+  const faculty: typeof staff = [];
+  const chairs: typeof staff = [];
   const viewer = getViewer(s);
   const def = ROLES[s.role];
   const facultyKind = s.role === "FACULTY";
@@ -46,9 +53,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     ? `${viewer.dept} · ${viewer.name}${viewer.rank ? " " + viewer.rank : ""}`
     : def.scope === "ORG_ALL" ? "전사 열람 범위" : def.scope;
 
+  // ─ B-3: 감사되는 대리보기 / 로그아웃 게이팅 플래그(서버 판정) ─
+  // 정적 export 는 요청 쿠키가 없으므로 실세션 없음으로 취급(cookies() 호출도 생략).
+  const hasSession = IS_EXPORT ? false : (await cookies()).get("kmp_sid") != null; // = COOKIE_NAME(src/server/auth/cookie.ts)
+  const baseRole = s.impersonating?.baseRole ?? s.role;
+  // 실세션 + base role ∈ IMPERSONATORS 일 때만 감사되는 impersonate 를 노출(그 외엔 setImpersonation 이 throw).
+  const canImpersonate = hasSession && IMPERSONATORS.has(baseRole);
+  // 레거시 즉시전환(rbac 쿠키)은 실세션(kmp_sid)이 있으면 resolveServerSession 에서 무시되므로
+  // 미로그인 상태에서만 유효하다. 개발은 기본 허용, 운영은 KMP_ALLOW_LEGACY_ROLE_COOKIE=true가
+  // 명시된 경우에만 허용하는 fail-closed 정책이다.
+  const allowLegacy = !hasSession && isLegacyRoleCookieEnabled();
+  const impersonatorLabel = s.impersonating ? ROLES[s.impersonating.baseRole].name : null;
+
   const sidebar = {
     role: s.role, viewer: s.viewer, roleName: def.name, roleIcon: ICON[s.role], roleColor: KIND_COLOR[s.role],
     roleDesc: def.desc, viewerLabel, faculty, chairs, staff, leads, heads, facultyLinkId, staffLinkId,
+    canImpersonate, allowLegacy, hasSession, impersonatorLabel,
   };
 
   return (

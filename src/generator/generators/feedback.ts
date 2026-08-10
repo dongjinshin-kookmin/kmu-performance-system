@@ -7,7 +7,7 @@
 import type BetterSqlite3 from "better-sqlite3";
 import { createHash } from "node:crypto";
 import { Rng } from "../rng";
-import { Params, coefVal } from "../loadParams";
+import { Params, coefVal } from "../../core/scoring/params";
 import { deptTypeOf, PV } from "../staffData";
 import { StaffRec } from "./types";
 

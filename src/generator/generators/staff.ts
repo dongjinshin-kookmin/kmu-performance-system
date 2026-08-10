@@ -6,9 +6,10 @@
  */
 import type BetterSqlite3 from "better-sqlite3";
 import { Rng, sampleDist } from "../rng";
-import { Params, coefVal } from "../loadParams";
+import { Params, coefVal } from "../../core/scoring/params";
 import { deptTypeOf, PV } from "../staffData";
 import { StaffRec, OrgRec } from "./types";
+import { termIdFromDate, defaultDateBasis } from "../../lib/term";
 
 const YEARS = [2021, 2022, 2023, 2024, 2025];
 const AREAS_G = ["WORK", "ATTITUDE", "JOB_COMP", "LEADERSHIP", "DEPT_SVC"];
@@ -28,9 +29,10 @@ export function generateStaff(db: BetterSqlite3.Database, rng: Rng, staff: Staff
   }
 
   // ── 반기 기간·사이클 ──
-  const insPeriod = db.prepare(`INSERT INTO dim_period (period_id,year,half,semester,label) VALUES (?,?,?,?,?)`);
+  // OR IGNORE: core.ts 선삽입 반기 period(20211~20252) 및 002 선삽입행과 PK 충돌 방지.
+  const insPeriod = db.prepare(`INSERT OR IGNORE INTO dim_period (period_id,year,half,semester,label) VALUES (?,?,?,?,?)`);
   const insCycle = db.prepare(
-    `INSERT INTO dim_cycle (cycle_id,target_type,year,half,param_version_id,score_model,grade_mode,open_at,close_at,status) VALUES (?,?,?,?,?,?,?,?,?,?)`
+    `INSERT OR IGNORE INTO dim_cycle (cycle_id,target_type,year,half,param_version_id,score_model,grade_mode,open_at,close_at,status) VALUES (?,?,?,?,?,?,?,?,?,?)`
   );
   const halves: number[] = [];
   for (const y of YEARS) for (const h of [1, 2]) {
@@ -50,8 +52,10 @@ export function generateStaff(db: BetterSqlite3.Database, rng: Rng, staff: Staff
     `INSERT INTO fact_indicator_score (indicator_id,person_id,org_id,period_id,param_version_id,raw_value,converted_score,grain) VALUES (?,?,?,?,?,?,?,?)`
   );
   const insAct = db.prepare(
-    `INSERT INTO fact_activity (activity_id,person_id,indicator_id,period_id,activity_type,title,occurred_on,attributes,claim_status,evidence_url,source) VALUES (?,?,?,?,?,?,?,?,?,?, '인사·업무(가상)')`
+    `INSERT INTO fact_activity (activity_id,person_id,indicator_id,period_id,activity_type,title,occurred_on,attributes,claim_status,evidence_url,source,term_id,date_basis) VALUES (?,?,?,?,?,?,?,?,?,?, '인사·업무(가상)', ?, ?)`
   );
+  // Stage 1 시간축: 직원 실적은 period=학기이므로 term_id=period(term.ts 규칙), date_basis는 유형별 기본값.
+  const runAct = (...a: any[]) => insAct.run(...a, termIdFromDate(a[6], a[3]), defaultDateBasis(a[4], a[6]));
   const insEval = db.prepare(
     `INSERT INTO fact_evaluation
       (eval_id,cycle_id,person_id,track_code,composite_score,bonus_score,raw_total,score_scale,service_score,gain_points,penalty_points,adjustment_coef,mbo_rate,
@@ -61,7 +65,8 @@ export function generateStaff(db: BetterSqlite3.Database, rng: Rng, staff: Staff
   const insArea = db.prepare(
     `INSERT INTO fact_evaluation_area (eval_id,area,raw_score,benchmark,std_score,weight,weighted_score) VALUES (?,?,?,?,?,?,?)`
   );
-  const insStep = db.prepare(`INSERT INTO eval_step_log (eval_id,step_no,from_status,to_status,actor_role,action,comment) VALUES (?,?,?,?,?,?,?)`);
+  // 004: eval_step_log 가 VIEW 가 되므로 wf_step_log 직접 INSERT(대량 seed=신뢰 로더). actor_role_code=코드값·wf_key=STAFF_EVAL.
+  const insStep = db.prepare(`INSERT INTO wf_step_log (entity_id,step_no,from_status,to_status,actor_role_code,action,comment,entity_kind,wf_key,is_return) VALUES (?,?,?,?,?,?,?,'EVALUATION','STAFF_EVAL',0)`);
 
   // ID 카운터 — 교수 파이프라인 이후 이어감
   let aid = (db.prepare(`SELECT COALESCE(MAX(activity_id),0) m FROM fact_activity`).get() as any).m + 1;
@@ -208,32 +213,32 @@ export function generateStaff(db: BetterSqlite3.Database, rng: Rng, staff: Staff
       if (detailFull) {
         // MBO 목표별 추진실적
         for (const mg of mboGoals) {
-          insAct.run(aid++, s.person_id, "N20", half, "MBO", mg.goal, `${Math.floor(half / 10)}-0${half % 10 === 1 ? 6 : 12}-30`,
+          runAct(aid++, s.person_id, "N20", half, "MBO", mg.goal, `${Math.floor(half / 10)}-${half % 10 === 1 ? "06" : "12"}-30`,
             JSON.stringify({ ...mg, actions: mboActions(rAct, dt, mg.goal), evidence: `${mg.goal} 추진결과 보고서` }), "CLAIMED", null);
         }
         // 교육 이수
         const nEdu = rAct.int(1, 2);
         for (let e = 0; e < nEdu; e++) {
           const course = rAct.pick(dt.edu);
-          insAct.run(aid++, s.person_id, "N30", half, "EDU", course, null,
+          runAct(aid++, s.person_id, "N30", half, "EDU", course, null,
             JSON.stringify({ course, org: rAct.pick(["교육부", "한국대학교육협의회", "사내 인재개발원", "한국생산성본부"]), hours: rAct.int(8, 40) }), "CLAIMED", null);
         }
         // 혁신제안 (N27)
-        if (rAct.bool(0.28)) insAct.run(aid++, s.person_id, "N27", half, "INNOV", rAct.pick(dt.innov), null,
+        if (rAct.bool(0.28)) runAct(aid++, s.person_id, "N27", half, "INNOV", rAct.pick(dt.innov), null,
           JSON.stringify({ status: rAct.bool(0.6) ? "채택" : "검토", effect: rAct.pick(["처리시간 20% 단축", "연 500만원 절감", "만족도 0.3점↑", "오류율 절반 감소"]) }), "CLAIMED", null);
         // 포상 (~8%)
-        if (rAct.bool(0.08)) insAct.run(aid++, s.person_id, "N09", half, "AWARD", rAct.pick(dt.awards), null,
+        if (rAct.bool(0.08)) runAct(aid++, s.person_id, "N09", half, "AWARD", rAct.pick(dt.awards), null,
           JSON.stringify({ giver: rAct.pick(["총장", "행정처장", "교육부장관"]), points: 2 }), "CLAIMED", null);
         // 서비스평가 의견
-        insAct.run(aid++, s.person_id, "N05", half, "SERVICE_FB", "타부서 서비스 평가 의견", null,
+        runAct(aid++, s.person_id, "N05", half, "SERVICE_FB", "타부서 서비스 평가 의견", null,
           JSON.stringify({ score: svc.score, items: svc.items, opinion: serviceOpinion(rAct, svc.score) }), "AUTO", null);
       }
 
       // 워크플로 로그 (최신 반기)
       if (half === LATEST) {
-        insStep.run(thisEid, 1, null, "GOAL_SET", "직원", "SUBMIT", "반기 MBO 목표 설정");
-        insStep.run(thisEid, 3, "COLLECTING", "SELF_CONFIRM", "직원", "SUBMIT", "자기평가서 제출");
-        insStep.run(thisEid, 4, "SELF_CONFIRM", "CHAIR_REVIEW", "팀장", "APPROVE", "1차 평가 완료");
+        insStep.run(thisEid, 1, null, "GOAL_SET", "STAFF", "SUBMIT", "반기 MBO 목표 설정");
+        insStep.run(thisEid, 3, "COLLECTING", "SELF_CONFIRM", "STAFF", "SUBMIT", "자기평가서 제출");
+        insStep.run(thisEid, 4, "SELF_CONFIRM", "CHAIR_REVIEW", "TEAM_LEAD", "APPROVE", "1차 평가 완료");
       }
     });
   }

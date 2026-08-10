@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { RoleSwitcher } from "./RoleSwitcher";
 import { ThemeToggle } from "./theme";
 
-type Sec = "faculty" | "staff" | "inst";
+type Sec = "staff" | "admin";
 interface Opt { id: number; name: string; dept: string; group: string; }
 interface Item { label: string; href: string; icon: IconName }
 interface Group { id: Sec; title: string; color: string; items: Item[] }
@@ -16,21 +16,13 @@ export interface SidebarProps {
   role: any; viewer: number | null; roleName: string; roleIcon: string; roleColor: string; roleDesc: string; viewerLabel: string;
   faculty: Opt[]; chairs: Opt[]; staff: Opt[]; leads: Opt[]; heads: Opt[];
   facultyLinkId: number; staffLinkId: number;
+  canImpersonate?: boolean; allowLegacy?: boolean; hasSession?: boolean; impersonatorLabel?: string | null;
   onNavigate?: () => void;
 }
 
 export function Sidebar(p: SidebarProps) {
   const path = usePathname();
   const groups: Group[] = [
-    { id: "faculty", title: "교원 성과", color: "var(--area-R)", items: [
-      { label: "대시보드", href: "/dashboard", icon: "home" },
-      { label: "성과 총람", href: "/overview/faculty", icon: "cards" },
-      { label: "개인 성과카드", href: `/faculty/${p.facultyLinkId}`, icon: "faculty" },
-      { label: "학과·단과대 비교", href: "/departments", icon: "compare" },
-      { label: "평가 워크플로", href: "/workflow", icon: "workflow" },
-      { label: "지표·배점표", href: "/indicators/faculty", icon: "indicators" },
-      { label: "분석 · 상관관계", href: "/analysis/faculty", icon: "analysis" },
-    ] },
     { id: "staff", title: "직원 성과", color: "var(--area-I)", items: [
       { label: "부서 KPI 대시보드", href: "/units", icon: "home" },
       { label: "성과 총람", href: "/overview/staff", icon: "cards" },
@@ -39,46 +31,49 @@ export function Sidebar(p: SidebarProps) {
       { label: "지표·배점표", href: "/indicators/staff", icon: "indicators" },
       { label: "분석 · 상관관계", href: "/analysis/staff", icon: "analysis" },
     ] },
-    { id: "inst", title: "기관 성과", color: "var(--accent)", items: [
-      { label: "통합 대시보드", href: "/dashboard", icon: "home" },
-      { label: "공시지표 대조", href: "/dashboard#disclosure", icon: "compare" },
-    ] },
+    ...(p.role === "HR_TEAM" && p.hasSession
+      ? [{ id: "admin" as Sec, title: "성과관리 설정", color: "var(--accent)", items: [
+          { label: "성과설계 관리자", href: "/admin/performance", icon: "settings" as IconName },
+        ] }]
+      : []),
   ];
 
   const inferSec = (): Sec => {
-    if (path.startsWith("/faculty") || path.startsWith("/departments") || path === "/analysis/faculty" || path === "/indicators/faculty" || path === "/overview/faculty") return "faculty";
-    if (path.startsWith("/staff") || path.startsWith("/units") || path === "/analysis/staff" || path === "/indicators/staff" || path === "/overview/staff") return "staff";
-    return "inst";
+    if (path.startsWith("/admin/performance")) return "admin";
+    return "staff";
   };
-  const [section, setSection] = useState<Sec>("inst");
-  const [openG, setOpenG] = useState<Record<Sec, boolean>>({ faculty: true, staff: true, inst: true });
+  const [section, setSection] = useState<Sec>("staff");
+  const [openG, setOpenG] = useState<Record<Sec, boolean>>({ staff: true, admin: true });
 
   useEffect(() => {
     const saved = localStorage.getItem("kmu-tree-open");
-    if (saved) try { setOpenG(JSON.parse(saved)); } catch {}
+    if (saved) try {
+      const parsed = JSON.parse(saved) as Partial<Record<Sec, boolean>>;
+      setOpenG({ staff: parsed.staff ?? true, admin: parsed.admin ?? true });
+    } catch {}
     setSection(inferSec());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path]);
 
   const toggle = (id: Sec) => setOpenG((o) => { const n = { ...o, [id]: !o[id] }; localStorage.setItem("kmu-tree-open", JSON.stringify(n)); return n; });
-  const active = (href: string, group: Sec) => !href.includes("#") && section === group && (path === href || (href !== "/dashboard" && path.startsWith(href)));
+  const active = (href: string, group: Sec) => section === group && (path === href || path.startsWith(`${href}/`));
 
   const rail = [
-    { id: "inst" as Sec, href: "/dashboard", label: "기관 성과", icon: "building" as IconName },
-    { id: "faculty" as Sec, href: "/dashboard", label: "교원 성과", icon: "faculty" as IconName },
     { id: "staff" as Sec, href: "/units", label: "직원 성과", icon: "staff" as IconName },
-    { id: "inst" as Sec, href: "/workflow", label: "평가 업무", icon: "workflow" as IconName },
-    { id: "inst" as Sec, href: "/indicators/faculty", label: "지표 관리", icon: "indicators" as IconName },
+    { id: "staff" as Sec, href: "/overview/staff", label: "성과 총람", icon: "cards" as IconName },
+    { id: "staff" as Sec, href: "/workflow", label: "평가 업무", icon: "workflow" as IconName },
+    { id: "staff" as Sec, href: "/indicators/staff", label: "지표 관리", icon: "indicators" as IconName },
+    { id: "staff" as Sec, href: "/analysis/staff", label: "성과 분석", icon: "analysis" as IconName },
   ];
 
   return (
     <aside className="sidebar-frame" aria-label="주 메뉴">
       <div className="sidebar-rail">
-        <Link className="rail-logo" href="/dashboard" onClick={p.onNavigate} aria-label="통합 대시보드">K</Link>
+        <Link className="rail-logo" href="/units" onClick={p.onNavigate} aria-label="직원 성과 대시보드">K</Link>
         <div className="rail-divider" />
         <nav className="rail-nav" aria-label="업무 영역 바로가기">
-          {rail.map((item, index) => {
-            const on = (item.id === section && index < 3) || (index === 3 && path.startsWith("/workflow")) || (index === 4 && path.startsWith("/indicators"));
+          {rail.map((item) => {
+            const on = path === item.href || path.startsWith(`${item.href}/`);
             return (
               <Link key={item.label} className={`rail-button ${on ? "is-active" : ""}`} href={item.href} title={item.label}
                 onClick={() => { setSection(item.id); setOpenG((o) => ({ ...o, [item.id]: true })); p.onNavigate?.(); }} aria-label={item.label}>
@@ -89,19 +84,22 @@ export function Sidebar(p: SidebarProps) {
         </nav>
         <div className="rail-bottom">
           <span className="rail-caption">KMU</span>
-          <div className="rail-button" title="화면 설정"><MenuIcon name="settings" /></div>
+          {p.role === "HR_TEAM" && p.hasSession
+            ? <Link className={`rail-button ${path.startsWith("/admin/performance") ? "is-active" : ""}`} href="/admin/performance" title="성과설계 관리자" aria-label="성과설계 관리자"><MenuIcon name="settings" /></Link>
+            : <div className="rail-button" title="화면 설정"><MenuIcon name="settings" /></div>}
         </div>
       </div>
 
       <div className="sidebar-detail">
-        <Link href="/dashboard" onClick={p.onNavigate} className="sidebar-brand">
+        <Link href="/units" onClick={p.onNavigate} className="sidebar-brand">
           <span className="sidebar-brand-kicker">KOOKMIN UNIVERSITY</span>
-          <strong>성과관리통합시스템</strong>
+          <strong>직원 성과관리시스템</strong>
         </Link>
 
         <div className="sidebar-profile">
           <RoleSwitcher card role={p.role} viewer={p.viewer} faculty={p.faculty} chairs={p.chairs} staff={p.staff} leads={p.leads} heads={p.heads}
-            icon={p.roleIcon} color={p.roleColor} desc={p.roleDesc} viewerLabel={p.viewerLabel} />
+            icon={p.roleIcon} color={p.roleColor} desc={p.roleDesc} viewerLabel={p.viewerLabel}
+            canImpersonate={p.canImpersonate} allowLegacy={p.allowLegacy} hasSession={p.hasSession} impersonatorLabel={p.impersonatorLabel} />
         </div>
 
         <div className="sidebar-section-label">업무 메뉴</div>
@@ -109,7 +107,7 @@ export function Sidebar(p: SidebarProps) {
           {groups.map((g) => (
             <div key={g.id} className="sidebar-group">
               <button className="sidebar-group-button" onClick={() => toggle(g.id)} aria-expanded={openG[g.id]}>
-                <span className="group-symbol" style={{ color: g.color }}><MenuIcon name={g.id === "faculty" ? "faculty" : g.id === "staff" ? "staff" : "building"} /></span>
+                <span className="group-symbol" style={{ color: g.color }}><MenuIcon name={g.id === "staff" ? "staff" : "settings"} /></span>
                 <span>{g.title}</span>
                 <span className={`group-chevron ${openG[g.id] ? "is-open" : ""}`}>›</span>
               </button>

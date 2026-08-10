@@ -13,7 +13,8 @@ export async function TopBar() {
   const def = ROLES[s.role];
 
   const links: { href: string; label: string }[] = [];
-  if (s.role === "PRESIDENT" || s.role === "HR_TEAM") {
+  if (s.role === "PRESIDENT" || s.role === "HR_TEAM" || s.role === "PUBLIC_DEMO") {
+    // PUBLIC_DEMO(비식별 데모)·PRESIDENT 는 읽기 전용 집계 뷰 — 워크플로(쓰기) 링크는 HR_TEAM 만.
     links.push({ href: "/dashboard", label: "총괄 대시보드" }, { href: "/departments", label: "학과 비교" }, { href: "/units", label: "부서 KPI" }, { href: "/indicators", label: "지표·산식" });
     if (s.role === "HR_TEAM") links.push({ href: "/workflow", label: "평가 워크플로" });
   } else if (s.role === "DEPT_CHAIR") {

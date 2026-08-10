@@ -15,6 +15,13 @@ services:
       PORT: "3000"
       NEXT_TELEMETRY_DISABLED: "1"
       BACKUP_RETENTION_DAYS: "${BACKUP_RETENTION_DAYS:-30}"
+      # standalone 서버 필수값. install.sh가 최초 설치 때 64자리 난수로 생성한다.
+      KMP_SESSION_SECRET: "${KMP_SESSION_SECRET}"
+      # 내부망 시연: 서명 세션 로그인은 허용하되 unsigned 역할쿠키는 계속 차단한다.
+      KMP_ALLOW_DEV_LOGIN: "${KMP_ALLOW_DEV_LOGIN:-true}"
+      KMP_ALLOW_LEGACY_ROLE_COOKIE: "${KMP_ALLOW_LEGACY_ROLE_COOKIE:-false}"
+      KMP_REQUIRE_AUTH: "${KMP_REQUIRE_AUTH:-true}"
+      KMP_COOKIE_SECURE: "${KMP_COOKIE_SECURE:-false}"
     volumes:
       - "${KMP_DATA_DIR:-/volume2/docker/kmu-performance/data}:/app/data"
     read_only: true

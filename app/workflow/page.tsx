@@ -45,7 +45,7 @@ export default async function Workflow() {
                   <div style={{ fontWeight: 700, fontSize: "0.95rem" }}>{masked ? `${isStaff ? "직원" : "교원"} ${String(r.pid).padStart(3, "0")}` : r.name}</div>
                   <div style={{ fontSize: "0.74rem", color: "var(--muted)" }}>{r.dept}</div>
                 </div>
-                <GradeBadge grade={r.grade} size="sm" />
+                {r.grade ? <GradeBadge grade={r.grade} size="sm" /> : <span className="chip" style={{ fontSize: "0.6rem", color: "var(--muted)", borderColor: "var(--border)" }} title="확정 전 · 등급 비공개">비공개</span>}
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12 }}>
                 <span className="chip" style={{ fontSize: "0.64rem", borderColor: STATUS_COLOR[r.status] ?? "var(--border-strong)", color: STATUS_COLOR[r.status] ?? "var(--text-2)" }}>

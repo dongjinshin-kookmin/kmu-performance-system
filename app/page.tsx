@@ -4,8 +4,8 @@ import { IS_EXPORT } from "@/lib/runtime";
 import { ClientRedirect } from "@/components/ClientRedirect";
 
 export default async function Home() {
-  // 정적 export: 데모는 인사팀(전사 열람) 고정 → 대시보드로 클라이언트 이동
-  if (IS_EXPORT) return <ClientRedirect to="/dashboard" />;
+  // 정적 export: 비식별 공개 데모 → 직원 부서 KPI로 클라이언트 이동
+  if (IS_EXPORT) return <ClientRedirect to="/units" />;
   const s = await getSession();
   redirect(ROLES[s.role].landing(s.viewer));
 }

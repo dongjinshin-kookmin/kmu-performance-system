@@ -5,14 +5,15 @@
  */
 import type BetterSqlite3 from "better-sqlite3";
 import { Rng, sampleDist } from "../rng";
-import { Params, resolveDist, coefVal } from "../loadParams";
+import { Params, resolveDist, coefVal } from "../../core/scoring/params";
 import {
   paperScore, grantScore, ipScore, artScore, countWeightScore, weightedAvg, applyCap,
-} from "../engine/score";
+} from "../../core/scoring/score";
 import { isSciGroup, isArtGroup } from "../content/departments";
 import * as Lex from "../content/lexicon";
 import { FacultyRec, YEARS } from "./types";
 import { PARAM_VERSION_ID } from "../seedData";
+import { termIdFromDate, defaultDateBasis } from "../../lib/term";
 
 export interface PersonYear {
   R: number; E: number; I: number; S: number;
@@ -38,9 +39,11 @@ function bandQuartile(band: string): string {
 
 export function generateActivities(db: BetterSqlite3.Database, rng: Rng, faculty: FacultyRec[], p: Params): PYMap {
   const insAct = db.prepare(
-    `INSERT INTO fact_activity (activity_id,person_id,indicator_id,period_id,activity_type,title,occurred_on,attributes,claim_status,evidence_url,source)
-     VALUES (?,?,?,?,?,?,?,?,?,?, '교내가상')`
+    `INSERT INTO fact_activity (activity_id,person_id,indicator_id,period_id,activity_type,title,occurred_on,attributes,claim_status,evidence_url,source,term_id,date_basis)
+     VALUES (?,?,?,?,?,?,?,?,?,?, '교내가상', ?, ?)`
   );
+  // Stage 1 시간축: term_id/date_basis 를 정본 규칙(term.ts)으로 산출해 컬럼만 가산(건수·RNG·순서 불변).
+  const runAct = (...a: any[]) => insAct.run(...a, termIdFromDate(a[6], a[3]), defaultDateBasis(a[4], a[6]));
   const insPaper = db.prepare(
     `INSERT INTO act_paper (activity_id,grade,if_band,author_role,author_n,author_k,jcr_quartile,is_intl_coauth,is_oa,asjc_field,is_fusion,citations_3y,fwci)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
@@ -122,7 +125,7 @@ export function generateActivities(db: BetterSqlite3.Database, rng: Rng, faculty
           co_authors: Lex.coAuthors(rP, authorN, international), author_role_label: Lex.ROLE_LABEL[role],
           author_k: k, is_fusion: isFusion,
         };
-        insAct.run(aid, f.person_id, "R01", year, "PAPER", title,
+        runAct(aid, f.person_id, "R01", year, "PAPER", title,
           `${year}-${String(attrs.pub_month).padStart(2, "0")}-15`, JSON.stringify(attrs),
           rP.bool(0.7) ? "CLAIMED" : "AUTO", `https://doi.org/${attrs.doi}`);
         insPaper.run(aid, grade, band, role, authorN, k, bandQuartile(band), isIntl, isOa,
@@ -155,7 +158,7 @@ export function generateActivities(db: BetterSqlite3.Database, rng: Rng, faculty
         const { title } = Lex.bookTitle(rP, f.dept);
         const kind = rP.weighted([{ value: "DOM_PRO", w: 5 }, { value: "TEXTBOOK", w: 3 }, { value: "TRANS_KR", w: 2 }]);
         const base = coefVal(p, "book", kind, 100);
-        insAct.run(aid, f.person_id, "R02", year, "BOOK", title, `${year}-06-01`,
+        runAct(aid, f.person_id, "R02", year, "BOOK", title, `${year}-06-01`,
           JSON.stringify({ kind, authors_m: m, publisher: "국민대출판부" }), "CLAIMED", null);
         aid++;
         r02 += base * (m === 1 ? 1 : 1 / Math.min(m, 10));
@@ -168,7 +171,7 @@ export function generateActivities(db: BetterSqlite3.Database, rng: Rng, faculty
       let r03 = 0;
       for (let i = 0; i < nConf; i++) {
         const { title, intl } = Lex.conferenceTitle(rP, f.dept);
-        insAct.run(aid, f.person_id, "R03", year, "CONFERENCE", title, `${year}-09-20`,
+        runAct(aid, f.person_id, "R03", year, "CONFERENCE", title, `${year}-09-20`,
           JSON.stringify({ INTL: intl ? 1 : 0, DOM: intl ? 0 : 1, venue: intl ? "International Symposium" : "한국학술대회" }), "CLAIMED", null);
         aid++;
         r03 += intl ? coefVal(p, "cw_R03", "INTL") : coefVal(p, "cw_R03", "DOM");
@@ -186,7 +189,7 @@ export function generateActivities(db: BetterSqlite3.Database, rng: Rng, faculty
         const gc = Lex.grantContent(rG, f.dept);
         const role = rG.bool(0.6) ? "PI" : "CO";
         const rn = rG.int(2, 6);
-        insAct.run(aid, f.person_id, "R04", year, "GRANT", `${gc.title} (${gc.program})`, `${year}-03-01`,
+        runAct(aid, f.person_id, "R04", year, "GRANT", `${gc.title} (${gc.program})`, `${year}-03-01`,
           JSON.stringify({ funder: gc.funder, program: gc.program, kind: gc.kind, role, researcher_n: rn,
             period: `${year}.03~${year + 1}.02`, total_amount: amount }), "CLAIMED", null);
         insGrant.run(aid, amount, role, rn, gc.funder);
@@ -200,7 +203,7 @@ export function generateActivities(db: BetterSqlite3.Database, rng: Rng, faculty
       // ===== R10 오픈소스 SW (SW계열 소수) =====
       if (f.group === "G_ENC" && rP.bool(resolveDist(p, "oss", "ALL").dist_params.p)) {
         const oss = Lex.ossItem(rP, f.dept);
-        insAct.run(aid, f.person_id, "R10", year, "OSS", `오픈소스 기여: ${oss.repo}`, `${year}-10-01`,
+        runAct(aid, f.person_id, "R10", year, "OSS", `오픈소스 기여: ${oss.repo}`, `${year}-10-01`,
           JSON.stringify(oss), "CLAIMED", null);
         aid++;
         py.R += oss.base;
@@ -217,7 +220,7 @@ export function generateActivities(db: BetterSqlite3.Database, rng: Rng, faculty
             const ev = Lex.artEvent(rA, f.dept, kind);
             const participants = rA.int(1, 4);
             const pts = artScore(ev.base, participants, p);
-            insAct.run(aid, f.person_id, "R11", year, "ART", ev.title, `${year}-${String(rA.int(3, 11)).padStart(2, "0")}-10`,
+            runAct(aid, f.person_id, "R11", year, "ART", ev.title, `${year}-${String(rA.int(3, 11)).padStart(2, "0")}-10`,
               JSON.stringify({ kind, label: ev.label, venue: ev.venue, scale: ev.scale, participants, base: ev.base }), "CLAIMED", null);
             aid++;
             r11 += pts;
@@ -239,7 +242,7 @@ export function generateActivities(db: BetterSqlite3.Database, rng: Rng, faculty
         ]);
         const share = +rI.float(0.3, 1.0).toFixed(2);
         const { title } = Lex.patentTitle(rI, f.dept);
-        insAct.run(aid, f.person_id, "I01", year, "IP", title, `${year}-07-01`,
+        runAct(aid, f.person_id, "I01", year, "IP", title, `${year}-07-01`,
           JSON.stringify({ ip_kind: kind, number: Lex.patentNumber(rI, year, registered), inventor_share: share, registered }), "CLAIMED", null);
         insIp.run(aid, kind, share, null);
         aid++;
@@ -253,7 +256,7 @@ export function generateActivities(db: BetterSqlite3.Database, rng: Rng, faculty
       if (rI.bool(0.05 * mult.ip)) {
         const income = Math.round(rI.lognormal(5_000_000, 1.0));
         const partner = Lex.techTransferPartner(rI);
-        insAct.run(aid, f.person_id, "I02", year, "TECH_TRANSFER", `${f.dept.name} 기술이전: ${partner}`, `${year}-11-01`,
+        runAct(aid, f.person_id, "I02", year, "TECH_TRANSFER", `${f.dept.name} 기술이전: ${partner}`, `${year}-11-01`,
           JSON.stringify({ partner, income_won: income, contract_no: `TLO-${year}-${rI.int(100, 999)}` }), "CLAIMED", null);
         insIp.run(aid, "TECH_TRANSFER", 1.0, income);
         aid++;
@@ -269,7 +272,7 @@ export function generateActivities(db: BetterSqlite3.Database, rng: Rng, faculty
       let i03 = 0;
       if (field3 + capstone + coop > 0) {
         const attrs = { field: field3, capstone, coop_course: coop };
-        insAct.run(aid, f.person_id, "I03", year, "COOP_EDU", `산학 교육지도 실적(${year})`, `${year}-12-01`, JSON.stringify(attrs), "AUTO", null);
+        runAct(aid, f.person_id, "I03", year, "COOP_EDU", `산학 교육지도 실적(${year})`, `${year}-12-01`, JSON.stringify(attrs), "AUTO", null);
         aid++;
         i03 = countWeightScore(attrs, "cw_I03", p);
       }
@@ -282,7 +285,7 @@ export function generateActivities(db: BetterSqlite3.Database, rng: Rng, faculty
       const startupGuide = Math.round(sampleDist(rI, stDist.dist_type, stDist.dist_params) * mult.ip);
       let i04 = 0;
       if (employ + startupGuide > 0) {
-        insAct.run(aid, f.person_id, "I04", year, "CAREER_GUIDE", `취·창업 지도 실적(${year})`, `${year}-12-15`,
+        runAct(aid, f.person_id, "I04", year, "CAREER_GUIDE", `취·창업 지도 실적(${year})`, `${year}-12-15`,
           JSON.stringify({ employ, startup_guide: startupGuide,
             startups: startupGuide > 0 ? Array.from({ length: startupGuide }, () =>
               ({ name: `${f.dept.name} 창업팀 ${rI.int(1, 99)}`, survived: rI.bool(0.6), funded: rI.bool(0.2) })) : [] }), "CLAIMED", null);
@@ -304,7 +307,7 @@ export function generateActivities(db: BetterSqlite3.Database, rng: Rng, faculty
         if (rating >= 4.6) topEval++;
         totalCredits += 3; foreignCourses += foreign;
         const cn = Lex.courseName(rT, f.dept);
-        insAct.run(aid, f.person_id, "E01", year, "TEACHING", `${cn.name} (${cn.section})`, `${year}-03-02`,
+        runAct(aid, f.person_id, "E01", year, "TEACHING", `${cn.name} (${cn.section})`, `${year}-03-02`,
           JSON.stringify({ course: cn.name, section: cn.section, rating, enroll, credits: 3, foreign }), "AUTO", null);
         aid++;
         evalItems.push({ value: rating, weight: enroll });
@@ -333,7 +336,7 @@ export function generateActivities(db: BetterSqlite3.Database, rng: Rng, faculty
       const e06cnt = sampleDist(rT, e06Dist.dist_type, { ...e06Dist.dist_params, lambda: e06Dist.dist_params.lambda * (1 + 0.3 * (year - 2021)) });
       py.e06 = e06cnt;
       if (e06cnt > 0) {
-        insAct.run(aid, f.person_id, "E06", year, "AI_EDU", `AI·디지털 교육 실적(${year})`, `${year}-08-01`,
+        runAct(aid, f.person_id, "E06", year, "AI_EDU", `AI·디지털 교육 실적(${year})`, `${year}-08-01`,
           JSON.stringify({ count: e06cnt, items: ["생성형AI 교과 개편", "디지털 교수법 연수"].slice(0, Math.min(2, e06cnt)) }), "AUTO", null);
         aid++;
         score("E06", year, e06cnt, countWeightScore({ unit: e06cnt }, "cw_E06", p));
@@ -346,7 +349,7 @@ export function generateActivities(db: BetterSqlite3.Database, rng: Rng, faculty
       if (hasPost) s01attrs.post_mid = 1;
       const s01 = countWeightScore(s01attrs, "cw_S01", p);
       py.S += s01;
-      insAct.run(aid, f.person_id, "S01", year, "SERVICE", `교내 봉사 실적(${year})`, `${year}-03-01`,
+      runAct(aid, f.person_id, "S01", year, "SERVICE", `교내 봉사 실적(${year})`, `${year}-03-01`,
         JSON.stringify({ committees: Array.from({ length: nComm }, () => rS.pick(Lex.COMMITTEES)), admin_post: hasPost ? rS.pick(Lex.ADMIN_POSTS) : null }), "AUTO", null);
       aid++;
       score("S01", year, nComm + hasPost, s01);
@@ -357,7 +360,7 @@ export function generateActivities(db: BetterSqlite3.Database, rng: Rng, faculty
       if (officer) s02attrs.officer = 1;
       const s02 = countWeightScore(s02attrs, "cw_S02", p);
       py.S += s02;
-      insAct.run(aid, f.person_id, "S02", year, "SERVICE", `학회·심사 활동(${year})`, `${year}-05-01`,
+      runAct(aid, f.person_id, "S02", year, "SERVICE", `학회·심사 활동(${year})`, `${year}-05-01`,
         JSON.stringify({ society: rS.pick(Lex.SOCIETY_NAMES), role: officer ? rS.pick(Lex.SOCIETY_ROLES) : "논문심사위원", reviews }), "CLAIMED", null);
       aid++;
       score("S02", year, reviews + officer, s02);

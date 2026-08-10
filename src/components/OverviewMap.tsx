@@ -161,7 +161,7 @@ export function OverviewMap({ data, initialSel }: { data: OverviewData; initialS
                 const p = payload[0].payload as OPerson;
                 return <div style={{ background: "var(--elevated)", border: "1px solid var(--border-strong)", borderRadius: 8, padding: "0.45rem 0.65rem", fontSize: "0.76rem", boxShadow: "var(--shadow-md)" }}>
                   <b>{p.name}</b> · <span style={{ color: "var(--muted)" }}>{p.tierLabel}</span>{top10.has(p.id) && <span style={{ color: TOP10, fontWeight: 700 }}> · 상위 10%</span>}<br />
-                  종합 <span className="mono" style={{ fontWeight: 700 }}>{p.score}</span> · {p.grade}등급 · {data.deltaLabel} <span className="mono" style={{ fontWeight: 700, color: p.delta == null ? "var(--muted)" : p.delta > 0 ? "var(--ok)" : p.delta < 0 ? "var(--bad)" : "var(--muted)" }}>{p.delta == null ? "—" : `${p.delta > 0 ? "▲ +" : p.delta < 0 ? "▼ " : "± "}${p.delta === 0 ? 0 : Math.abs(p.delta)}`}</span>
+                  종합 <span className="mono" style={{ fontWeight: 700 }}>{p.score}</span> · {p.grade ? `${p.grade}등급` : "등급 비공개"} · {data.deltaLabel} <span className="mono" style={{ fontWeight: 700, color: p.delta == null ? "var(--muted)" : p.delta > 0 ? "var(--ok)" : p.delta < 0 ? "var(--bad)" : "var(--muted)" }}>{p.delta == null ? "—" : `${p.delta > 0 ? "▲ +" : p.delta < 0 ? "▼ " : "± "}${p.delta === 0 ? 0 : Math.abs(p.delta)}`}</span>
                 </div>;
               })() : null} />
               <Scatter data={baseData} isAnimationActive={false} shape={baseDot} onClick={pick} />
@@ -217,7 +217,7 @@ export function OverviewMap({ data, initialSel }: { data: OverviewData; initialS
                     <div className="mono" style={{ fontSize: "2.2rem", fontWeight: 800, lineHeight: 1, letterSpacing: "-0.02em" }}>{sel.score}</div>
                     <div style={{ fontSize: "0.64rem", color: "var(--muted)", marginTop: 2 }}>종합점수 · {data.scoreBasis}</div>
                   </div>
-                  <div style={{ textAlign: "center" }}><GradeBadge grade={sel.grade} size="lg" /><div style={{ fontSize: "0.62rem", color: "var(--muted)", marginTop: 4 }}>등급</div></div>
+                  <div style={{ textAlign: "center" }}>{sel.grade ? <GradeBadge grade={sel.grade} size="lg" /> : <span className="mono" title="확정 전 · 등급 비공개" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "2.2rem", height: "2.2rem", borderRadius: 6, fontWeight: 700, fontSize: "1rem", color: "var(--muted)", background: "var(--surface-2)", border: "1px dashed var(--border-strong)" }}>–</span>}<div style={{ fontSize: "0.62rem", color: "var(--muted)", marginTop: 4 }}>등급</div></div>
                   <div>
                     {(() => { const d = sel.delta; const c = d == null ? "var(--muted)" : d > 0 ? "var(--ok)" : d < 0 ? "var(--bad)" : "var(--muted)"; return (
                       <div className="mono" style={{ fontSize: "1.35rem", fontWeight: 800, lineHeight: 1, color: c }}>

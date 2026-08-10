@@ -14,6 +14,7 @@ import type BetterSqlite3 from "better-sqlite3";
 import { Rng } from "../rng";
 import { deptTypeOf } from "../staffData";
 import { StaffRec } from "./types";
+import { termIdFromDate, defaultDateBasis } from "../../lib/term";
 
 // 최근 6개 반기(성과카드 반기 선택기 커버)
 const HALVES = [20231, 20232, 20241, 20242, 20251, 20252];
@@ -62,9 +63,11 @@ function evidenceDoc(rng: Rng, type: string, category: string, year: number, mon
 
 export function generateWorklog(db: BetterSqlite3.Database, rng: Rng, staff: StaffRec[]): WorklogReport {
   const ins = db.prepare(
-    `INSERT INTO fact_activity (activity_id,person_id,indicator_id,period_id,activity_type,title,occurred_on,attributes,claim_status,evidence_url,source)
-     VALUES (?,?,?,?, 'SELF_REPORT', ?, ?, ?, 'CLAIMED', NULL, '자기작성 업무일지(가상)')`
+    `INSERT INTO fact_activity (activity_id,person_id,indicator_id,period_id,activity_type,title,occurred_on,attributes,claim_status,evidence_url,source,term_id,date_basis)
+     VALUES (?,?,?,?, 'SELF_REPORT', ?, ?, ?, 'CLAIMED', NULL, '자기작성 업무일지(가상)', ?, ?)`
   );
+  // Stage 1 시간축: SELF_REPORT는 period=학기 → term_id=period, date_basis='UNKNOWN'(term.ts 규칙). occurred_on=a[5].
+  const runWl = (...a: any[]) => ins.run(...a, termIdFromDate(a[5], a[3]), defaultDateBasis("SELF_REPORT", a[5]));
   let aid = (db.prepare(`SELECT COALESCE(MAX(activity_id),0) m FROM fact_activity`).get() as any).m + 1;
   const rGen = rng.derive("worklog");
   let nRows = 0, deptSpecific = 0, kpiLinked = 0;
@@ -150,7 +153,7 @@ export function generateWorklog(db: BetterSqlite3.Database, rng: Rng, staff: Sta
           performers,
           kpi,
         });
-        ins.run(aid++, s.person_id, "N01", half, title, start, attrs);
+        runWl(aid++, s.person_id, "N01", half, title, start, attrs);
         nRows++;
       }
     }

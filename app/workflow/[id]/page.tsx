@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { getSession } from "@/lib/rbac";
-import { evalById, workflowSteps, canViewPerson, workflowStaticIds, evalAppeals } from "@/lib/queries";
+import { getSession, gradeVisible } from "@/lib/rbac";
+import { evalById, workflowSteps, canViewPerson, workflowStaticIds, evalAppeals, evalTransitions, returnCount, cycleLayerMode } from "@/lib/queries";
+import { RETURN_ESCALATE_AFTER } from "@/lib/workflow";
 import { Reveal, GradeBadge } from "@/components/ui";
 import { Stepper } from "@/components/Stepper";
-import { STATUS_LABEL, VERSION_LABEL, TRACK_LABEL, cycleLabel } from "@/lib/format";
+import { WorkflowActions } from "@/components/WorkflowActions";
+import { STATUS_LABEL, VERSION_LABEL, TRACK_LABEL, REASON_LABEL, cycleLabel } from "@/lib/format";
 
 export function generateStaticParams() {
   return workflowStaticIds().map((id) => ({ id: String(id) }));
@@ -12,7 +14,7 @@ export function generateStaticParams() {
 export default async function WorkflowDetail({ params }: { params: Promise<{ id: string }> }) {
   const id = Number((await params).id);
   const s = await getSession();
-  const e = evalById(id);
+  const e = evalById(id, s);
   if (!e) return <main className="wrap" style={{ padding: "3rem 0" }}><div className="panel" style={{ padding: "2rem" }}>존재하지 않는 평가입니다.</div></main>;
   const isStaff = e.cycle > 20000;
   const perm = canViewPerson(s, e.pid);
@@ -20,6 +22,11 @@ export default async function WorkflowDetail({ params }: { params: Promise<{ id:
   const appeals = evalAppeals(id);
   const canCard = perm.ok && !perm.masked;
   const cyc = cycleLabel(e.cycle);
+  // Stage2: layer_mode·유효 전이·반려 누적(에스컬레이션).
+  const lm = cycleLayerMode(e.cycle);
+  const transitions = evalTransitions(s, id);
+  const rc = returnCount("EVALUATION", id);
+  const escalated = rc > RETURN_ESCALATE_AFTER;
   const maskedName = `${isStaff ? "직원" : "교원"} ${String(e.pid).padStart(3, "0")}`;
 
   return (
@@ -34,20 +41,35 @@ export default async function WorkflowDetail({ params }: { params: Promise<{ id:
               {e.rank && <span className="chip">{e.rank}</span>}
               {e.track && <span className="chip">{TRACK_LABEL[e.track]}</span>}
               <span className="chip">{VERSION_LABEL[e.version]}</span>
+              {rc > 0 && (
+                <span className="chip" style={{ color: escalated ? "var(--bad)" : "var(--warn)", borderColor: escalated ? "var(--bad)" : "var(--warn)", fontWeight: 700 }}
+                  title={escalated ? `반려 ${rc}회 — 상위 에스컬레이션 대상(임계 ${RETURN_ESCALATE_AFTER})` : `누적 반려 ${rc}회`}>
+                  반려 {rc}회{escalated ? " · 에스컬레이션" : ""}
+                </span>
+              )}
             </div>
           </div>
           <div style={{ textAlign: "right" }}>
-            <GradeBadge grade={e.grade} size="lg" />
+            {e.grade ? <GradeBadge grade={e.grade} size="lg" /> : null}
             <div className="mono" style={{ fontSize: "1.6rem", fontWeight: 700, marginTop: 6 }}>{e.score}</div>
-            <div style={{ fontSize: "0.7rem", color: "var(--muted)" }}>{e.status === "COMMITTEE" ? "확정 전 · 등급 비공개" : "종합점수"}</div>
+            <div style={{ fontSize: "0.7rem", color: "var(--muted)" }}>{!gradeVisible(s, e.status, lm) ? "확정 전 · 등급 비공개" : "종합점수"}</div>
           </div>
         </div>
       </Reveal>
 
       <Reveal className="panel" style={{ padding: "1.6rem 1.8rem", margin: "18px 0 14px" }}>
-        <div className="eyebrow" style={{ marginBottom: 18 }}>진행 상태 · {STATUS_LABEL[e.status]} ({e.step}/{isStaff ? 9 : 7})</div>
+        <div className="eyebrow" style={{ marginBottom: 18 }}>진행 상태 · {STATUS_LABEL[e.status] ?? e.status} ({e.step}/{isStaff ? 9 : 7})</div>
         <Stepper current={e.step} mode={isStaff ? "staff" : "faculty"} />
       </Reveal>
+
+      {/* Stage2: 전이 실행(승인·반려 등) — 현재 상태·역할에서 유효한 전이만. 열람권 + 상태기계가 이중 강제. */}
+      {transitions.length > 0 && (
+        <Reveal className="panel" style={{ padding: "1.3rem 1.4rem", marginBottom: 14, borderColor: "var(--accent)" }}>
+          <div className="eyebrow">워크플로 전이 · 승인/반려</div>
+          <h2 style={{ fontSize: "1.05rem", margin: "4px 0 14px" }}>다음 단계 처리</h2>
+          <WorkflowActions evalId={id} transitions={transitions} />
+        </Reveal>
+      )}
 
       <section style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: 14 }}>
         <Reveal className="panel" style={{ padding: "1.3rem 1.4rem" }}>
@@ -58,10 +80,14 @@ export default async function WorkflowDetail({ params }: { params: Promise<{ id:
             {steps.map((st: any, i: number) => (
               <div key={i} style={{ position: "relative", paddingBottom: 18 }}>
                 <div style={{ position: "absolute", left: -19, top: 3, width: 12, height: 12, borderRadius: "50%", background: "var(--accent)", border: "2px solid var(--surface)" }} />
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                  <span style={{ fontWeight: 600, fontSize: "0.85rem" }}>{STATUS_LABEL[st.t] ?? st.t}</span>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 6, flexWrap: "wrap" }}>
+                  <span style={{ fontWeight: 600, fontSize: "0.85rem" }}>
+                    {STATUS_LABEL[st.t] ?? st.t}
+                    {st.isReturn ? <span className="chip" style={{ marginLeft: 6, fontSize: "0.58rem", color: "var(--bad)", borderColor: "var(--bad)", fontWeight: 700 }}>반려</span> : null}
+                  </span>
                   <span className="mono chip" style={{ fontSize: "0.6rem" }}>{st.actor}</span>
                 </div>
+                {st.reasonCode && <div style={{ fontSize: "0.68rem", color: "var(--bad)", marginTop: 2 }}>사유: {REASON_LABEL[st.reasonCode] ?? st.reasonCode}</div>}
                 <div style={{ fontSize: "0.76rem", color: "var(--text-2)", marginTop: 2 }}>{st.comment}</div>
               </div>
             ))}

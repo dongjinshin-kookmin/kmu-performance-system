@@ -2,7 +2,7 @@
  * 등급 판정 — 절대컷 1차 + 상대배분 상한 2차 병기 (01 §1.4).
  * S는 코호트 상위 10%까지만, S+A 상위 35%까지, D 하위 5% 상한.
  */
-import { GradeCut, RelDist } from "../loadParams";
+import { GradeCut, RelDist } from "./params";
 
 /** 절대컷 등급: cut 내림차순으로 최초 충족 등급 */
 export function absGradeOf(score: number, cuts: GradeCut[]): string {

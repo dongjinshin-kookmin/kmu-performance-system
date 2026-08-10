@@ -15,9 +15,10 @@ const ALL_FIELDS = [...HSSP_FIELDS, "예능", ...SCI_FIELDS];
 export function seedParams(db: BetterSqlite3.Database): void {
   const pv = PARAM_VERSION_ID;
 
+  // D22 거버넌스: status='ACTIVE'·created_at·activated_at 가산(is_default=1 과 정합, PV=2 보존).
   db.prepare(
-    `INSERT INTO param_version (param_version_id,label,effective_from,is_default,note)
-     VALUES (?,?,?,?,?)`
+    `INSERT INTO param_version (param_version_id,label,effective_from,is_default,note,status,created_at,activated_at)
+     VALUES (?,?,?,?,?, 'ACTIVE','2026-07-09','2026-07-09')`
   ).run(pv, "지표체계 v1.2 (국민대 현행규정)", "2026-07-09", 1,
     "IF백분위 계단배점·2/(N+k)·신형계열그룹·Moving Target·quality gate·예체능 이식");
 
